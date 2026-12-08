@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru" data-zcode-design>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>tgsBoom — монтажный стол TGS</title>
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="bench">
+    <header class="masthead">
+      <img class="app-mark" src="assets/icon.png" width="48" height="48" alt="">
+      <div>
+        <h1 translate="no">tgsBoom</h1>
+        <p class="format-line">TGS → WebM, MOV, MXF и PNG</p>
+      </div>
+      <span id="version" class="version" hidden></span>
+    </header>
+    <main>
+      <noscript><p class="notice">Для конвертации откройте tgsBoom с включённым JavaScript.</p></noscript>
+      <p id="boot-error" class="notice" role="alert" hidden></p>
+      <div class="workspace">
+        <form id="job-form" class="setup" aria-label="Параметры конвертации" autocomplete="off" novalidate>
+          <fieldset id="fields" disabled>
+            <section class="group" aria-labelledby="source-title">
+              <h2 id="source-title">Источник</h2>
+              <div class="field-row">
+                <label class="field-label" for="token">Токен бота</label>
+                <div class="field-controls">
+                  <input class="field" id="token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Токен от BotFather" aria-describedby="token-source token-error">
+                  <p id="token-source" class="hint" hidden></p>
+                  <p id="token-error" class="field-error" hidden></p>
+                  <div class="credential-actions">
+                    <label class="check"><input id="save-token" type="checkbox">Сохранить токен в Windows</label>
+                    <button id="forget" class="text-action" type="button" aria-label="Забыть сохранённый токен" hidden>Забыть…</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="sticker-set">Стикерпак</label>
+                <div class="field-controls">
+                  <input class="field" id="sticker-set" type="text" spellcheck="false" autocapitalize="none" placeholder="Ссылка или короткое имя" required aria-describedby="pack-error">
+                  <p id="pack-error" class="field-error" hidden></p>
+                </div>
+              </div>
+            </section>
+            <section class="group" aria-labelledby="destination-title">
+              <h2 id="destination-title">Результат</h2>
+              <div class="field-row">
+                <label class="field-label" for="output-root">Папка вывода</label>
+                <div class="field-controls">
+                  <div class="folder-row">
+                    <input class="field" id="output-root" type="text" spellcheck="false" autocapitalize="none" placeholder="Путь к папке" required aria-describedby="output-error">
+                    <button id="browse" class="button browse" type="button">Обзор…</button>
+                  </div>
+                  <p id="output-error" class="field-error" hidden></p>
+                </div>
+              </div>
+              <div class="field-row">
+                <label class="field-label" for="format">Формат</label>
+                <div class="field-controls">
+                  <div class="select-wrap">
+                    <select class="field" id="format" aria-describedby="format-hint">
+                      <option value="auto">Автоматически</option>
+                      <option value="webm-vp9">WebM · VP9</option>
+                      <option value="prores-mov">MOV · ProRes 4444</option>
+                      <option value="qtrle-mov">MOV · Animation</option>
+                      <option value="prores-mxf">MXF · ProRes 4444</option>
+                      <option value="webm-vp8">WebM · VP8</option>
+                      <option value="png">PNG · Кадры</option>
+                    </select>
+                    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>
+                  </div>
+                  <p id="format-hint" class="hint">По доступным кодекам FFmpeg.</p>
+                  <label class="check overwrite"><input id="overwrite" type="checkbox">Перезаписывать существующие файлы</label>
+                </div>
+              </div>
+            </section>
+          </fieldset>
+        </form>
+        <div class="transport" role="group" aria-label="Управление конвертацией">
+          <button class="button primary" id="start" type="submit" form="job-form" aria-keyshortcuts="F5" disabled>
+            <svg id="play-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 2.5v11L13 8z"/></svg>
+            <span id="start-label">Начать конвертацию</span><kbd aria-hidden="true">F5</kbd>
+          </button>
+          <button class="button" id="cancel" type="button" aria-keyshortcuts="Escape" disabled><span id="cancel-label">Отменить</span><kbd aria-hidden="true">Esc</kbd></button>
+          <button class="button open" id="open-output" type="button" aria-keyshortcuts="Control+O" disabled>
+            <svg class="line-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M2 14.5v-10a1 1 0 0 1 1-1h4l2 2h7a1 1 0 0 1 1 1v1M3 15.5l2-6.75h13l-2 6.75H3Z"/></svg>
+            Открыть папку<kbd aria-hidden="true">Ctrl+O</kbd>
+          </button>
+        </div>
+        <div class="monitor">
+          <section class="operation" aria-labelledby="operation-title">
+            <h2 id="operation-title">Текущая операция</h2>
+            <p id="operation-state" role="status" aria-atomic="true">Загрузка настроек…</p>
+            <p id="operation-detail" class="detail" hidden></p>
+            <div class="measure">
+              <div class="readout"><span id="measure-label">Прогресс</span><span id="measure-value" aria-hidden="true">—</span></div>
+              <div class="rule"><progress id="progress" max="1" value="0" aria-labelledby="measure-label" aria-valuetext="Нет данных"></progress></div>
+            </div>
+          </section>
+          <section class="journal" aria-labelledby="journal-title">
+            <h2 id="journal-title">Журнал</h2>
+            <div class="log-table">
+              <div class="log-head" aria-hidden="true"><span>Время</span><span>Событие</span></div>
+              <div id="log" class="log" role="log" aria-live="off" aria-labelledby="journal-title" tabindex="0">
+                <p id="empty-log">Здесь появятся события конвертации.</p>
+                <ol id="log-entries"></ol>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <p id="utility-note" class="utility-note" role="status" aria-atomic="true"></p>
+    </main>
+    <footer>FFmpeg входит в установщик. Для PNG-кадров он не используется.</footer>
+  </div>
+  <dialog id="confirmation" aria-labelledby="dialog-title" aria-describedby="dialog-detail">
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-detail" class="detail"></p>
+    <div class="dialog-actions">
+      <button id="dismiss" type="button" class="button" autofocus>Остаться</button>
+      <button id="confirm" type="button" class="button confirm"></button>
+    </div>
+  </dialog>
+</body>
+</html>

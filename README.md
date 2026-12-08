@@ -1,227 +1,109 @@
-<div align="center">
-  <img src="docs/icon.png" width="112" alt="tgsBoom">
-  <h1>tgsBoom</h1>
-  <p>Convert animated Telegram stickers to WebM, ProRes, Animation, or PNG.</p>
-  <p><a href="README.md">English</a> · <a href="README.ru.md">Русский</a></p>
-  <p><a href="https://github.com/cadmium228/tgsBoom/releases/latest">Latest release</a> · <a href="#command-line-interface">CLI</a> · <a href="#formats">Formats</a></p>
-  <p>
-    <img src="https://img.shields.io/badge/Windows-10%2F11-5A67D8?style=flat-square" alt="Windows 10/11">
-    <img src="https://img.shields.io/badge/Python-3.11%2B-4B8BBE?style=flat-square" alt="Python 3.11+">
-    <img src="https://img.shields.io/badge/version-2.0.0-6B7280?style=flat-square" alt="Version 2.0.0">
-    <a href="LICENSE"><img src="https://img.shields.io/badge/MIT-License-3A7D44?style=flat-square" alt="MIT License"></a>
-  </p>
-</div>
+# tgsBoom for Windows
 
-![tgsBoom interface](docs/gui.png)
+[Русский](README.ru.md)
 
-## Features
+tgsBoom converts animated Telegram stickers (`.tgs`) to transparent video or PNG frames. Version 3 is built on Rust and Tauri for Windows 10/11 x64.
 
-- Downloads animated `.tgs` files from a sticker pack through the Telegram Bot API.
-- Preserves transparency during rendering and conversion.
-- Provides separate **GUI** and **CLI** applications for Windows with shared logic.
-- Shows progress, supports cancellation, and continues processing the pack after an individual sticker fails.
-- Does not overwrite completed files without explicit permission.
-- Uses a local copy of `lottie-web`: no CDN is required during rendering.
-- Stores the token in Windows Credential Manager at the user's discretion instead of in JSON.
+- [Download the GUI installer](https://github.com/cadmium228/tgsBoom/releases/download/v3.0.0/tgsBoom-3.0.0-windows-x64-setup.exe)
+- [Download the portable CLI ZIP](https://github.com/cadmium228/tgsBoom/releases/download/v3.0.0/tgsBoom-3.0.0-windows-x64-cli.zip)
+- [Release notes, checksums, and corresponding source](https://github.com/cadmium228/tgsBoom/releases/tag/v3.0.0)
 
-## Quick start on Windows
+![tgsBoom desktop window with sample conversion settings](docs/gui-tauri.png)
 
-### 1. Install FFmpeg
+## Convert a sticker pack in the desktop app
 
-```powershell
-winget install --id Gyan.FFmpeg -e
-```
+1. Open the downloaded `tgsBoom-3.0.0-windows-x64-setup.exe`. It installs for the current Windows user. Launch **tgsBoom** from Start, or open `tgsBoom.exe` in the installation folder.
+2. Paste a bot token from [BotFather](https://t.me/BotFather) into **Токен бота** and a pack name or `https://t.me/addstickers/...` link into **Стикерпак**. Check **Сохранить токен в Windows** only if you want to remember the token.
+3. Choose the output folder and format, then click **Начать конвертацию** or press **F5**. **Открыть папку** opens the result. Finished files are skipped unless you enable overwrite.
 
-Close and reopen the terminal after installation. To verify the installation:
+The installer includes FFmpeg and the local Lottie renderer. You do not need Python, Playwright, a separate Chromium download, or `ffmpeg` on `PATH`. The app uses Microsoft Edge WebView2: setup embeds the **bootstrapper, not the runtime**. If WebView2 is missing, setup needs an Internet connection to download it. Telegram packs also need a connection to the Bot API. The CLI can convert a local file without contacting Telegram.
 
-```powershell
-ffmpeg -version
-```
+By default, output goes under `Documents\tgsBoom` (or `tgsBoom` in your home folder if `Documents` is absent). For a pack, `<pack>\tgs` holds the source stickers and `<pack>\video` holds videos or frame folders. Non-secret settings live in `%APPDATA%\tgsBoom\settings.json`. Saved tokens use Windows Credential Manager. For automation, pass the token through `TELEGRAM_BOT_TOKEN`, not a command-line argument.
 
-FFmpeg is not required for PNG sequences.
+## Choose an output format
 
-### 2. Install Chromium for rendering
+| Format | Output | Use it for |
+| --- | --- | --- |
+| `auto` | First available: ProRes MOV, VP9, Animation, VP8 | Default when you have no delivery constraint |
+| `prores-mov` | MOV, ProRes 4444 | Editing with an alpha channel |
+| `webm-vp9`, `webm-vp8` | WebM, VP9 or VP8 | Compressed video with transparency |
+| `qtrle-mov` | MOV, QuickTime Animation | Lossless animation |
+| `prores-mxf` | MXF, ProRes 4444 | Editors that support this profile and frame rate; use MOV if MXF rejects it |
+| `png` | Directory starting at `frame_00000.png` | Individual transparent frames; does not use FFmpeg |
 
-Download `tgsBoom-CLI.exe` and `tgsBoom-GUI.exe` from the [latest release](https://github.com/cadmium228/tgsBoom/releases/latest), then run the following command once:
+Only animated TGS stickers are converted. Static and video stickers are skipped. To check transparency, place the export over a colored background in your editor; a black preview alone does not mean there is no alpha channel.
 
-```powershell
-.\tgsBoom-CLI.exe --install-browser
-```
+## Use the optional command line
 
-The official Playwright installer downloads Chromium to the user cache. It is not bundled into the `.exe` files.
-
-### 3. Launch the GUI
-
-Open `tgsBoom-GUI.exe`, paste the token and sticker pack link, select a folder and format, then click **“Start conversion”**.
-
-[@BotFather](https://t.me/BotFather) issues the token with the `/newbot` command. The bot does not need to join chats or receive messages: only public information about the sticker pack and its files is used.
-
-## Command-line interface
-
-On the first interactive run, the CLI prompts for the token without displaying it. The `--save-token` flag saves it to Windows Credential Manager after a successful Telegram request.
-
-```powershell
-# Automatic format selection and hidden token prompt
-.\tgsBoom-CLI.exe "https://t.me/addstickers/ИмяПака" --save-token
-
-# WebM VP9, separate output directory
-.\tgsBoom-CLI.exe "ИмяПака" --format webm-vp9 --output "D:\Stickers"
-
-# PNG frames without FFmpeg
-.\tgsBoom-CLI.exe "ИмяПака" --format png
-
-# Overwrite existing TGS files and results
-.\tgsBoom-CLI.exe "ИмяПака" --format prores-mov --overwrite
-
-# Explicit FFmpeg path
-.\tgsBoom-CLI.exe "ИмяПака" --ffmpeg "C:\ffmpeg\bin\ffmpeg.exe"
-
-# Remove the token from Windows Credential Manager
-.\tgsBoom-CLI.exe --clear-saved-token
-```
-
-Full help:
+Extract the portable CLI ZIP in full, or use the `tgsBoom-CLI.exe` that setup puts next to `tgsBoom.exe`. Neither option adds the executable to `PATH`. Run these PowerShell examples from the resulting folder. If WebView2 is missing and you use the ZIP, run the included `MicrosoftEdgeWebview2Setup.exe` once. Replace `sample.tgs` with a file you already have:
 
 ```powershell
 .\tgsBoom-CLI.exe --help
+.\tgsBoom-CLI.exe --input-file .\sample.tgs --format png --output "$env:TEMP\tgsBoom-smoke"
+.\tgsBoom-CLI.exe MyStickerPack --format webm-vp9 --output D:\Stickers
 ```
 
-### Non-interactive use
+`--input-file` needs no token; it writes directly under `--output`. For a pack, the CLI can prompt for a token without echoing it. `--save-token` remembers it, `--clear-saved-token` removes it, `--overwrite` replaces results, and `--ffmpeg` selects an explicit encoder binary. Exit codes: `0` completed or skipped, `1` partial failure, `2` error or all items failed, `130` canceled.
 
-For automation, set the token in the `TELEGRAM_BOT_TOKEN` environment variable. Do not pass it as a command-line argument: arguments may end up in the history and process list.
+## Build the Windows installer
+
+Use a native x64 Windows developer machine with:
+
+- Visual Studio Build Tools with **Desktop development with C++**, the x64 MSVC toolset and a Windows SDK. See [Tauri's Windows prerequisites](https://v2.tauri.app/start/prerequisites/#windows).
+- An x64 MSVC Rust toolchain. The reference build uses `1.99.1-x86_64-pc-windows-msvc`. With rustup, `rustup toolchain install 1.99.1-x86_64-pc-windows-msvc` installs that toolchain; set `$env:RUSTUP_TOOLCHAIN = '1.99.1-x86_64-pc-windows-msvc'` to select it for this shell.
+- Node.js and npm (reference: Node `22.23.2`, npm `10.9.8`), Windows PowerShell 5.1 or later, Windows `curl.exe`, and [7-Zip](https://www.7-zip.org/) to inspect the installer.
+- Python 3.11+ to assemble the **separate source archive** on a fresh checkout. Python is not part of the app or its installer. WebView2 is needed to run the app and rendering tests, not to compile the binaries.
+
+From the checkout root, run:
 
 ```powershell
-tgsBoom-CLI.exe "ИмяПака" --format webm-vp9 --output "D:\Stickers"
+.\packaging\build-windows.ps1
 ```
 
-### Exit codes
+The script restores the local npm Tauri CLI **2.12.4** if absent, verifies the pinned packaging inputs, then runs a release `tauri build` with the Cargo lockfile. It installs no application and publishes nothing. It uses `src-tauri\target` for the native build; leave `CARGO_BUILD_TARGET` unset. It extracts the resulting NSIS package with 7-Zip and compares the GUI, CLI, FFmpeg, licenses and embedded bootstrapper against their build inputs.
 
-| Code | Meaning |
+| Local output in `dist\` | Contents |
 | --- | --- |
-| `0` | All items processed or skipped; also a pack without TGS files |
-| `1` | Some items processed, some failed |
-| `2` | Argument, dependency, or Telegram error, or all items failed |
-| `130` | Operation canceled by the user |
+| `tgsBoom-3.0.0-windows-x64-setup.exe` | Per-user installer |
+| `tgsBoom-3.0.0-windows-x64-cli.zip` | Portable CLI with FFmpeg, license notices, and the WebView2 bootstrapper |
+| `*.sha256` | Checksums; compare with `Get-FileHash` |
+| `tgsBoom-3.0.0-windows-x64-build.json` | Tool versions, input and installed-file hashes |
+| `tgsBoom-ffmpeg-9.1-win64-lgpl-source.zip` and `.zip.sha256` | Exact encoder sources, runtime sources, notices and rebuild scripts; not embedded in the installer |
 
-## Formats
+The build script verifies the FFmpeg source ZIP, assembling it from pinned inputs if it is missing. For redistribution, provide this archive alongside the installer as described in the [third-party notices](THIRD_PARTY_NOTICES.md#before-redistributing-a-binary). It is not needed to install or use the app.
 
-| Key | Output | Transparency | When to use |
-| --- | --- | --- | --- |
-| `auto` | ProRes MOV, VP9, Animation, or VP8 | Yes | Preferred option available in FFmpeg |
-| `webm-vp9` | `.webm`, VP9 | Yes | Small files and modern editors |
-| `prores-mov` | `.mov`, ProRes 4444 | Yes | Editing and further processing |
-| `qtrle-mov` | `.mov`, QuickTime Animation | Yes | Lossless output and QuickTime compatibility |
-| `prores-mxf` | `.mxf`, ProRes 4444 | Depends on the player | Broadcast workflows |
-| `webm-vp8` | `.webm`, VP8 | Yes | Compatibility with older tools |
-| `png` | Folder containing `frame_00000.png`, … | Yes | Custom editing or processing pipeline |
-
-An alpha channel in the container does not guarantee that a particular player will display it. To verify transparency, use editing software rather than relying solely on Windows preview.
-
-## Where to find the output
-
-By default, `Документы\tgsBoom` is used. The following structure is created inside the root folder:
-
-```text
-tgsBoom/
-└── ИмяПака/
-    ├── tgs/                 source stickers
-    └── video/               videos or PNG frame folders
-```
-
-Existing results are skipped by default. The `--overwrite` option or the GUI checkbox allows them to be replaced. Existing source `.tgs` files are reused without downloading them again.
-
-## Token and settings
-
-Token lookup order:
-
-1. `TELEGRAM_BOT_TOKEN`;
-2. Windows Credential Manager;
-3. hidden interactive prompt in the CLI or masked field in the GUI.
-
-Settings without secrets are stored in `%APPDATA%\tgsBoom\settings.json`. `config.example.json` shows only the field format; no working file is required in the application directory.
-
-The token is not written to logs or included in builds. Network error messages are also sanitized to remove the secret. If the token was previously stored in an unprotected file or published, reissue it through BotFather.
-
-## Troubleshooting
-
-### “FFmpeg not found”
-
-Install FFmpeg through `winget`, then restart the terminal or GUI. Alternative: `--ffmpeg "полный\путь\ffmpeg.exe"`.
-
-### “Chromium not found or fails to start”
-
-Run `tgsBoom-CLI.exe --install-browser`. When running from source, use `python -m playwright install chromium`.
-
-### “401 Unauthorized” from Telegram
-
-Check the entire token, with no spaces or quotes. If necessary, reissue it through BotFather and update the saved value.
-
-### “The pack contains no animated TGS stickers”
-
-Regular static and video stickers are not converted. You need a pack created specifically from animated `.tgs` files.
-
-### Incorrect colors or transparency after editing
-
-Check the alpha channel interpretation and color range in the editor. For maximum compatibility, try `qtrle-mov` or PNG.
-
-## Running from source
-
-Python 3.11+, FFmpeg, and Chromium are required.
+The installer includes `licenses\Rust-NOTICES.zip` with the Windows x64 Cargo inventory and available license texts. To regenerate it and a separate archive of locked `.crate` sources after a build, use Python 3.11+ with the populated Cargo cache:
 
 ```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m playwright install chromium
-
-python main.py --help
-python gui.py
+python -I .\packaging\rust-notices.py --sources .\dist\tgsBoom-3.0.0-rust-dependency-sources.zip
 ```
 
-## Tests
+This reproduces the selected inputs and installer layout, not necessarily a byte-identical setup file across Windows SDKs, toolchains and timestamps. The Rust source archive and the FFmpeg corresponding-source archive serve different components; keep both for a release review.
+
+### Stage or build separately
+
+For development, stage resources without compiling, then start the GUI from source:
 
 ```powershell
-python -m pip install -r requirements-dev.txt
-python -m pytest -q
+.\packaging\prepare-windows.ps1
+npm ci --ignore-scripts --include=dev --include=optional
+.\node_modules\.bin\tauri.cmd dev
 ```
 
-Real local rendering and encoding, without Telegram or network requests to the Bot API:
+Preparation uses the compact [Windows codec ZIP](packaging/codec/windows-x64.zip) from the checkout. It verifies the archive, checks `ffmpeg.exe` against its [build provenance](packaging/codec/codec-release.json), stages the licenses and probes for ProRes, VP8, VP9 and qtrle. It does not download FFmpeg, consult `PATH`, or run a compiler. Generated resources go in `src-tauri\vendor` and stay out of Git.
+
+For a manual release build, use the local CLI and the project-local tools overlay. The last step verifies and collects that build without compiling again:
 
 ```powershell
-$env:TGSBOOM_INTEGRATION = "1"
-python -m pytest -q -m integration
+.\packaging\prepare-windows.ps1 -BundleTools
+.\node_modules\.bin\tauri.cmd build --bundles nsis --config packaging/windows-bundle.json -- --locked
+.\packaging\build-windows.ps1 -CollectOnly
 ```
 
-## Building the `.exe` files
+`-BundleTools` verifies NSIS, its Tauri plugin and the Microsoft bootstrapper. Their downloads are cached by SHA-256 in `.staging\windows-inputs`; the tools go in `src-tauri\target\.tauri`, not `Program Files`. For `build-windows.ps1 -Offline`, populate the packaging, npm and Cargo caches and keep the matching FFmpeg source ZIP in `dist`. A missing or mismatched input stops the build. Maintainers can also run the manual [Windows GUI workflow](.github/workflows/windows-gui.yml); it produces build artifacts, not a GitHub release.
 
-```powershell
-python -m pip install -r requirements-dev.txt
-python build_executables.py
-```
+For Rust tests, run `cargo test --manifest-path src-tauri/Cargo.toml --locked` after staging. The [desktop smoke test](tests/desktop_smoke.py) takes a built app directory and a developer copy of `ffprobe`; it generates a local animation and checks motion, frame rate and alpha across all output formats. Users do not need Python or `ffprobe`.
 
-Output:
+## Legacy v2 and licensing
 
-```text
-dist/
-├── tgsBoom-CLI.exe
-├── tgsBoom-GUI.exe
-└── SHA256SUMS.txt
-```
-
-The build includes Python, the Playwright driver, Lottie, the font, and resources. FFmpeg, Chromium, settings, and tokens are not included in the `.exe` files.
-
-## Project structure
-
-```text
-tgsboom/          shared engine, Telegram, rendering, FFmpeg, settings
-cli.py            console entry point
-gui.py            graphical entry point
-main.py           CLI compatibility entry point
-packaging/        PyInstaller specifications
-tests/            standalone and integration tests
-docs/             documentation images
-```
-
-## License
-
-The project is licensed under [MIT](LICENSE). Third-party resources and their licenses are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+`legacy/python/` archives the v2 implementation; the Tauri build does not use or package it. The [v2.0.0 usage and build instructions](https://github.com/cadmium228/tgsBoom/blob/v2.0.0/README.md) cover `tgsBoom-GUI.exe`, PyInstaller and `--install-browser`. Do not follow those install steps for v3. See the [project license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md) for the current desktop build.

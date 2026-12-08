@@ -1,0 +1,37 @@
+{
+  "binary": {
+    "filename": "ffmpeg.exe",
+    "format": "PE32+ Windows x86-64, standalone executable",
+    "bytes": 4344320,
+    "sha256": "83a2f2cfd23ad00bf5e9c1220535d215f5082df8d31fe66fba0ad6605ddd2bbe",
+    "version": "9.1-tgsBoom-9.1",
+    "license": "LGPL-2.1-or-later",
+    "ffmpeg_gpl": false, "ffmpeg_nonfree": false, "ffmpeg_version3": false,
+    "windows_imports": ["bcrypt.dll", "KERNEL32.dll", "msvcrt.dll", "SHELL32.dll"]
+  },
+  "source_zip": "tgsBoom-ffmpeg-9.1-win64-lgpl-source.zip",
+  "source_pin_reference": "https://github.com/microsoft/vcpkg/tree/5cad5d02c2d9e42995c440b56e9a99a9e164fe05/ports",
+  "application_libraries": "Unmodified upstream FFmpeg, libvpx and zlib; no vcpkg patches or precompiled codec libraries. Runtime sources are included separately.",
+  "distribution": "Distribute the complete licenses directory with the binary. Offer this exact source ZIP alongside the binary or installer with equivalent access. The standalone FFmpeg can be modified, rebuilt, relinked and replaced without relinking tgsBoom.",
+  "source_recipe": "From a clean checkout: python -I packaging/codec/make-source.py NEW_EMPTY_PATH (the path must not yet exist). This creates the source ZIP inside that path. Only a source-package release operation downloads dependencies; the application build does not need them.",
+  "binary_recipe": "On Windows x64 with Git Bash and 7-Zip, unpack this source ZIP. Obtain the pinned portable compiler archive below. From a neutral directory run: bash /path/to/source/build/rebuild.sh /path/to/source /path/to/w64devkit-x64-2.12.0.7z.exe /c/new-build-dir . Output: /c/new-build-dir/work/ffmpeg/ffmpeg.exe. No software installation or network access is performed by rebuild.sh. For a modified build, change parameters or extracted source and run the corresponding build stages; the release hash identifies the unmodified build only.",
+  "smoke_test": "python -I /path/to/source/build/check-encoder.py /path/to/ffmpeg.exe /path/to/developer/ffprobe.exe /path/to/new-test-output. ffprobe is only a test dependency.",
+  "host_used": "Windows 10 x64, Git for Windows 2.55.0.windows.3, GNU tar 1.35, 7-Zip 26.03, w64devkit 2.12.0 GCC 16.2.0, SOURCE_DATE_EPOCH=1700000000. Generic C libvpx, no hand-written x86 assembly. See build scripts for every configure flag and install step.",
+  "compiler_binary": {
+    "url": "https://github.com/skeeto/w64devkit/releases/download/v2.12.0/w64devkit-x64-2.12.0.7z.exe",
+    "sha256": "1d4842404cc394b15e49978707e8995c8ba29da366bcd2c34561381ddd556d5e",
+    "note": "Build prerequisite, not bundled with the application. Verified against the GitHub release asset digest and extracted as an archive, not executed as an installer."
+  },
+  "inputs": {
+    "ffmpeg": {"file": "ffmpeg-n9.1.tar.gz", "version": "9.1", "license": "LGPL-2.1-or-later for this configuration", "url": "https://github.com/FFmpeg/FFmpeg/archive/n9.1.tar.gz", "sha256": "0ac7c9b9806b58eda00a528dcba316a2f33d291d949438900efa811d04b051bd"},
+    "libvpx": {"file": "libvpx-v1.16.0.tar.gz", "version": "1.16.0", "license": "BSD-3-Clause; see PATENTS", "url": "https://github.com/webmproject/libvpx/archive/v1.16.0.tar.gz", "sha256": "7a479a3c66b9f5d5542a4c6a1b7d3768a983b1e5c14c60a9396edc9b649e015c"},
+    "zlib": {"file": "zlib-v1.4.tar.gz", "version": "1.4", "license": "Zlib", "url": "https://github.com/madler/zlib/archive/v1.4.tar.gz", "sha256": "4331355048e286908260fdbeaa0b8cf75ceaf2907c75855a093a6487c7032aaa"},
+    "w64devkit-source": {"file": "source.tar", "url": "https://github.com/skeeto/w64devkit/releases/download/v2.12.0/source.tar", "sha256": "7d9f8ec6afaac7f62b779f1734d28c31e94e76ddff28081e8e48f5a3457b9ed1", "note": "The full unmodified gcc and mingw-w64 archives are included from this verified asset. Unrelated compiler tools are not part of the installed encoder."},
+    "w64devkit-tag": {"file": "w64devkit-build-4b19a527c40b1426ecc9adab2ccbb5da755bfb31.tar.gz", "url": "https://codeload.github.com/skeeto/w64devkit/tar.gz/4b19a527c40b1426ecc9adab2ccbb5da755bfb31", "sha256": "e9f3af9a213e9bbd1b76dadd902280dbb90860f3eac6444b970be4b9c2448e9d", "note": "Contains the compiler/runtime build recipes, source additions and patch series. The archived files were checked against the Git tree of release v2.12.0."}
+  },
+  "runtime_members": {
+    "gcc-16.2.0.tar.xz": "e6738e29597f733270731aa90600f37ffdc045079dfc27ec7e8192cc81085c3e",
+    "mingw-w64-v14.0.0.tar.bz2": "6eaf921d9eb987d3820b364ea9775bc19b965ec81490b6fdd716526c28e1995c"
+  },
+  "runtime_licenses": "GCC target libraries: GPL with GCC Runtime Library Exception where applicable. MinGW-w64 and winpthreads: individual permissive/public-domain terms in the included notices and source. System DLLs are supplied by Windows."
+}

@@ -1,0 +1,56 @@
+name: Windows GUI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      RUSTUP_TOOLCHAIN: 1.99.1-x86_64-pc-windows-msvc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install build toolchain
+        run: rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal --component clippy,rustfmt
+      - name: Build and inspect the installer
+        run: .\packaging\build-windows.ps1
+      - name: Check Rust and the desktop interface
+        run: |
+          node tests/ui_contract.mjs ui &&
+            cargo fmt --manifest-path src-tauri/Cargo.toml -- --check &&
+            cargo clippy --manifest-path src-tauri/Cargo.toml --locked --release --all-targets -- -D warnings &&
+            cargo test --manifest-path src-tauri/Cargo.toml --locked --release --all-targets
+      - name: Collect dependency sources
+        run: |
+          python -I packaging/rust-notices.py --output "$env:RUNNER_TEMP\Rust-NOTICES.zip" --sources dist/tgsBoom-3.0.0-rust-dependency-sources.zip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path -LiteralPath 'dist/tgsBoom-ffmpeg-9.1-win64-lgpl-source.zip')) { throw 'Missing FFmpeg source archive' }
+      - name: Attach corresponding sources
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tgsBoom-dependency-sources
+          path: |
+            dist/tgsBoom-ffmpeg-9.1-win64-lgpl-source.zip
+            dist/*-rust-dependency-sources.zip
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+      - name: Attach Windows GUI and CLI
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tgsBoom-Windows-x64
+          path: |
+            dist/*-setup.exe
+            dist/*-setup.exe.sha256
+            dist/*-cli.zip
+            dist/*-cli.zip.sha256
+            dist/*-build.json
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

@@ -1,106 +1,51 @@
 # tgsBoom desktop design
 
-> Shared interface values for the Windows Tkinter/ttk application. Read this file before UI work.
+> The Russian conversion bench for the Tauri desktop application. The original Windows layout is pictured in `docs/gui.png`; `ui/index.html`, `ui/style.css` and `ui/app.js` implement the port.
 
-Updated: 2026-12-05
+Updated: 2026-12-08
 
 ## Direction
 
-- **Style:** better-design house style, premium ultra-minimal; black, near-white, restrained, and content-led.
-- **Concept:** a precise video editing bench for turning Telegram TGS packs into production media.
-- **Qualities:** measured, legible, exact.
-- **Avoid:** promotional panels, decorative glow, gradients, icon cards, arbitrary spacing, and animated status decoration.
-- **Composition:** source and destination controls share a two-keyline form on the left; operation status, a transport-like progress rule, and a timecoded log form the right channel.
-- **Signature detail:** the log uses `HH:MM:SS` timecodes and the 8 px progress rule reads like a compact editing transport.
-- **Motion:** immediate, native, and functional. There is no idle motion. The native-motion exception below replaces web-oriented press/spring choreography.
+Keep the proportions of an editing bench, not a dashboard. Source and destination share one set of field keylines on the left. The current operation, an 8 px transport rule and a selectable, timecoded journal occupy the right. The start action, cancel and open-output controls share a separate baseline. The application mark is the existing tgsBoom icon, not a new logo. The version comes from the desktop application.
 
-## Code tokens and units
+There is one light primary action. All surfaces are opaque and fixed dark; the application does not switch with the desktop theme. Operating-system forced colors take precedence for accessibility. No gradients, shadows, decorative status lights, synthetic metrics, success animation or moving idle indicators.
 
-Canonical values are the constants and named `tkinter.font.Font` / `ttk.Style` definitions in `tgsboom/gui.py`.
+## Tokens
 
-Tk font sizes are points; spacing and control dimensions are logical pixels at the active Windows DPI. The application does not disable system DPI scaling.
+CSS custom properties on `:root` in `ui/style.css` are the source of the webview values. At the default font size, 1 rem is 16 CSS px. Browser zoom and system font sizing are not disabled.
 
-## Typography
+| Role | Value |
+| --- | --- |
+| Canvas and log | `#000000` |
+| Group surface | `#161617` |
+| Fields and secondary buttons | `#1d1d1f` |
+| Separators, trough and hover | `#2c2c2e` |
+| Primary text, action fill, progress, focus | `#f5f5f7` |
+| Secondary text and timecodes | `#a1a1a6` |
+| Disabled button text | `#6e6e73` |
+| Field boundary | `#86868b` |
+| Primary hover / press | `#ffffff` / `#d9d9de` |
 
-| Role | Tk token | Family | Size | Weight | Usage |
-| --- | --- | --- | --- | --- | --- |
-| title | `title_font` | Geologica | 24 pt | 500 target; native normal | Product name |
-| section | `section_font` | Geologica | 14 pt | 500 target; native normal | Form and status headings |
-| body | `body_font` | Geologica | 11 pt | 340–400 target; native normal | Fields, buttons, primary status |
-| small | `small_font` | Geologica | 10 pt | 400; native normal | Labels and secondary copy |
-| caption/log | `caption_font` | Geologica | 9 pt | 400; native normal | Hints and timecoded log |
+Selection uses light fill with black text. Focus is a 2 px contrasting outline, or an inset edge on a pointer-focused field. Errors use explicit wording and an invalid field gets a dashed boundary. The port does not use the Tk application's blue focus, green success or red error colors.
 
-- Bundle and privately register `resource_path("Geologica.ttf")` with `AddFontResourceExW(..., FR_PRIVATE, ...)` before creating named fonts. Remove it with `RemoveFontResourceExW` on teardown when registration succeeded.
-- Geologica has full Cyrillic coverage. Fallback: `Segoe UI`, then Tk's default sans font.
-- Tk 8.6/Windows GDI does not expose the variable 340/500 weights reliably. Use its native normal instance rather than synthetic bold; size and spacing carry hierarchy. System dialogs and pickers use Windows fonts.
+The original variable Geologica file and its OFL license ship under `ui/assets/`. Use Segoe UI, then a system sans fallback while loading. Title: 32 px/500. Section: 19 px/500. Controls and status: 15 px/400, with 500 on the primary action. Field labels and details: 14 px; captions and journal: 13 px. Shortcut legends: 12 px. Narrow text entries use 16 px. Timecodes and progress values request tabular numerals. Native dialogs outside the webview remain system-rendered.
 
-## Color
+## Layout and controls
 
-| Role | Token | Value | Usage |
-| --- | --- | --- | --- |
-| canvas | `CANVAS` | `#000000` | Window and log background |
-| surface | `SURFACE` | `#161617` | Grouped form and status region |
-| surface-raised | `SURFACE_RAISED` | `#1d1d1f` | Fields, secondary actions, progress trough |
-| surface-hover | `SURFACE_HOVER` | `#2c2c2e` | Hover/pressed secondary controls, hairlines |
-| text | `TEXT` | `#f5f5f7` | Primary text and progress fill |
-| text-secondary | `TEXT_SECONDARY` | `#a1a1a6` | Labels, hints, timecodes |
-| text-disabled | `TEXT_DISABLED` | `#6e6e73` | Disabled control labels |
-| field-border | `FIELD_BORDER` | `#86868b` | Input boundaries |
-| action | `ACTION` | `#f5f5f7` | Start button fill |
-| action-hover | `ACTION_HOVER` | `#ffffff` | Start hover fill |
-| action-pressed | `ACTION_PRESSED` | `#d9d9de` | Start pressed fill |
-| on-action | `ON_ACTION` | `#000000` | Start label and selected log text |
-| focus/selection | `FOCUS` | `#2997ff` | Focus outline and selection only |
-| danger | `DANGER` | `#ff453a` | Error text, always with wording |
-| success | `SUCCESS` | `#30d158` | Completion text, always with wording |
+- Space scale: 4, 8, 12, 16, 20, 24, 32 px. At desktop widths the outside inset is 32 px horizontally and 24 px at the top. The workspace is capped at 80 rem on large displays.
+- At 47 rem and wider, the source and monitor channels use an 11:7 grid with a 24 px gutter. The source groups have 20 px padding, 104 px label keylines, 12 px field gaps and a separator between source and result. The folder entry and picker stay together.
+- Between 47 and 55 rem the channels keep their two-column order with a 16 px gutter, 24 px outer insets and 16 px group padding. Below 47 rem the actions follow the form, then the operation and journal. Below 32 rem field labels sit above their controls and the start button takes a full row. The page can scroll vertically; the log has independent scrolling. No fixed bar covers the focused field.
+- Font-relative container queries also stack the workspace when enlarged text leaves it at most 40 rem of usable width. At extremely narrow text measures, the path and picker stack, as do log timecodes and messages.
+- At desktop heights up to 43 rem, use 16 px vertical page insets, 12 px between major groups and 8 px after form headings to keep the transport in view.
+- Desktop entries and transport buttons are at least 40 px high; narrow or coarse-pointer controls use at least 44 px. The port uses a compact 4 px radius, not pill buttons or rounded cards.
+- Use a masked password field, native checkboxes, a native select for format IDs, a native progress element and a labelled modal dialog for confirmation. Secondary controls remain visible when unavailable. Form controls, actions, then the journal follow the work order without positive tab indices.
+- **F5** starts or retries; **Escape** dismisses a confirmation first, otherwise requests cancellation during a run. **Ctrl+O** opens the reported result directory or the entered root. Editing the root makes it the new target. In the focused journal, **Ctrl+A** selects its entries for copying with **Ctrl+C**.
 
-Normal text uses `TEXT` or `TEXT_SECONDARY` on `CANVAS`, `SURFACE`, or `SURFACE_RAISED`. The primary action uses `ON_ACTION` on `ACTION`. These house-style pairs exceed 4.5:1; field boundaries exceed 3:1. State is never conveyed by color alone.
+## Feedback and privacy
 
-## Spacing and exact grid
-
-Scale: **0, 4, 8, 12, 16, 20, 24, 32 px**.
-
-- Window content padding: 32 px horizontally and 24 px vertically.
-- Header to workspace and workspace to action row: 20 px; action row to dependency notes: 12 px.
-- Workspace columns: flexible 11:7 ratio with a 24 px gutter. Both channels share top and bottom edges.
-- Group padding: 20 px. Form label column: 104 px; label-to-control gutter: 12 px.
-- Form rows: 12 px between peer rows; label-to-control optical relationship is handled by centered grid rows, not manual offsets.
-- Within grouped controls: 4 or 8 px. Button peers: 12 px. All siblings use grid/pack container padding, never placed coordinates.
-- The output entry and picker share one row; all action buttons share one baseline and nominal height.
-
-## Dimensions and resizing
-
-- Default window: **960 × 760** logical px, clamped to available screen space.
-- Minimum window: **760 × 650** logical px.
-- Form controls and buttons: nominal **40 px** high; ttk vertical padding is 8–10 px according to role.
-- Progress rule: **8 px** thick.
-- Log: flexible height, six rows minimum, vertical scrollbar, word wrap, read-only, keyboard focusable and copyable.
-- The form remains fixed to its two keylines. Status and dependency text wrap to their container; output paths scroll inside their entry; the log and status region absorb extra height.
-
-## Components and native Windows exceptions
-
-- Fields use `SURFACE_RAISED`, a 1 px `FIELD_BORDER`, and a 2 px `FOCUS` indication where supported by the ttk layout.
-- The single primary action has an `ACTION` fill. Cancel, browse, and open-output are secondary tonal actions. Disabled controls remain visible and report their state through availability and wording.
-- The token entry uses native masking. Format selection is a read-only combobox. Checkboxes, combo popups, scrollbars, pickers, and messageboxes preserve familiar Windows keyboard/pointer behavior.
-- **Native shape exception:** ttk/Windows controls remain rectangular with platform metrics. Web pill and 12 px field radii are not imitated with custom canvas widgets. Native file dialogs and alerts remain system-rendered.
-- Tab order follows the task: token, save-token, pack, output, picker, format, overwrite, start, cancel, open-output, log. F5 starts, Escape requests cancellation during a run, and Ctrl+O opens the output location. All controls have persistent visible labels or unambiguous button text.
-
-## Native-motion exception
-
-| Rule | Scope | Reason | Source |
-| --- | --- | --- | --- |
-| No scripted spring, bloom, scale, progress interpolation, or window animation | Entire Tkinter/ttk application | Native controls already provide immediate press/check/selection feedback; truthful worker progress must not lag or overshoot. Tk canvas imitation would reduce keyboard and DPI fidelity. | Windows desktop platform adaptation and user-requested native-motion exception, 2026-12-05 |
-| Instant status and log updates | Worker progress and completion events | These are measured operation values, not decorative transitions. Updates are marshalled to Tk through its event queue. | Desktop task behavior |
-| Windows animation preference remains untouched | Application lifetime | Do not duplicate or override OS window animations. No idle animation or reduced-motion-only content is introduced. | Windows platform convention |
-
-## Copy, privacy, and feedback
-
-- Interface language: Russian. Labels are short and specific; hints only state real prerequisites, formats, storage consequences, or recovery steps.
-- Dependency notes are static text, not inactive buttons: video formats require FFmpeg in `PATH`; PNG does not; rendering requires Playwright Chromium and the displayed install command.
-- The token is masked and is never written to the log, status, or dialogs. All exception text passes through secret redaction before display.
-- The log is read-only and timecoded. Errors preserve inputs and explain the next action. Cancellation and close-during-run states use explicit wording.
-- No fake completion, placeholder output, decorative badges, page narration, or helper text that merely repeats a label.
-
-## Prohibited patterns
-
-`slop:marketing-in-tool`, `slop:identical-card-grid`, `slop:icon-tile`, `slop:cardocalypse`, `slop:ai-palette`, `slop:lazy-cool`, `slop:background-glow`, `slop:default-font`, `slop:flat-hierarchy`, `slop:page-narration`, `slop:label-paraphrase`, `slop:helper-text-by-default`, `slop:dead-controls`, `slop:pulsing-status-dot`, and `slop:scroll-reveal-all`.
+- Load settings and register for native events before accepting work. Failure leaves conversion disabled, names the problem and offers a connection retry. Opening the HTML in a browser without Tauri never simulates success.
+- Acknowledgement of `start_job` means *started*, not finished. Fields lock immediately; duplicate submissions are ignored. Cancellation remains pending until the terminal event. A close request during work requires a separate confirmation. Failure, partial completion and cancellation retain editable inputs for another run.
+- The rule has no percentage until a denominator is known. Completed sticker events and measured frames have explicitly different units; an active sticker index is not a count of completed outputs. Only the final report provides converted, skipped, failed and cancelled outcomes. There is no elapsed-time estimate, interpolation or idle motion, including in reduced-motion mode.
+- Real log entries carry local `HH:MM:SS` timestamps. Frame ticks update the readout rather than flooding the log. Keep up to 1,000 entries for the run, wrapping long messages and preserving a reader’s scroll position when they are away from the end.
+- An existing credential is represented by its source and a masked placeholder, never by a secret fetched into the page. A new typed token may replace the stored credential. An environment token takes precedence; the field and save option are unavailable in that state. Removing a saved token from Windows requires a separate, confirmed action. Unchecking the save option does not invoke removal.
+- Do not store tokens in frontend persistence or URLs. Native messages, filenames and errors are rendered as text, with typed and Telegram-shaped credentials redacted. The dependency note distinguishes the installer’s FFmpeg from PNG frame export, which does not use it. Do not carry the former Python/Playwright installation instructions into this GUI.

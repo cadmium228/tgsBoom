@@ -1,0 +1,6 @@
+{
+  "identifier": "renderer",
+  "description": "Only return frames for the current animation; no file, network or desktop commands",
+  "windows": ["renderer-*"],
+  "permissions": ["allow-renderer-init", "allow-renderer-ready", "allow-renderer-frame", "allow-renderer-fail"]
+}

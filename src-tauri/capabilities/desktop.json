@@ -1,0 +1,10 @@
+{
+  "identifier": "desktop",
+  "description": "Local conversion controls in the main window",
+  "windows": ["main"],
+  "permissions": [
+    "core:event:allow-listen", "core:event:allow-unlisten",
+    "allow-bootstrap", "allow-start-job", "allow-cancel-job", "allow-confirm-close",
+    "allow-pick-folder", "allow-open-output", "allow-forget-token"
+  ]
+}
