@@ -108,11 +108,13 @@ function fresh(config = {}) {
       overwrite: false,
       save_token: false,
       ffmpeg_path: '',
+      resolution: 1,
+      fps: 0,
       ...config.settings,
     },
     has_token: !!config.source,
     token_source: config.source || null,
-    version: '3.0.1',
+    version: '3.1.0',
   };
   const calls = [],
     listeners = new Map(),
@@ -224,13 +226,15 @@ test('WebView2 accelerators share validation and do not start duplicate jobs', a
 test('startup config, no secret returned to input, all listeners registered once', async () => {
   let h = await ready({
     source: 'vault',
-    settings: { save_token: true, last_format: 'png', overwrite: true },
+    settings: { save_token: true, last_format: 'png', overwrite: true, resolution: 2, fps: 60 },
   });
   assert.equal(h.e.token.value, '');
   assert.equal(h.e.token.placeholder, '••••••••');
   assert.equal(h.e['save-token'].checked, true);
   assert.equal(h.e.format.value, 'png');
   assert.equal(h.e.overwrite.checked, true);
+  assert.equal(h.e.resolution.value, '2');
+  assert.equal(h.e.fps.value, '60');
   assert.equal(h.e.fields.disabled, false);
   assert.equal(h.e.start.disabled, false);
   assert.equal(h.e.cancel.disabled, true);
@@ -276,7 +280,7 @@ test('bootstrap deadline ignores late responses and allows restart', async () =>
   await h.submit();
   delayed.resolve({ ...h.state, version: 'stale' });
   await tick();
-  assert.equal(h.e.version.textContent, 'v3.0.1');
+  assert.equal(h.e.version.textContent, 'v3.1.0');
   assert.equal(h.listeners.size, 4);
 });
 test('validation focuses first invalid field, preserves typed data, no IPC start', async () => {
@@ -290,10 +294,12 @@ test('validation focuses first invalid field, preserves typed data, no IPC start
   assert.equal(h.e.token.value, 'local fixture');
   assert.equal(h.count('start_job'), 0);
 });
-test('exact start args allow vault replacement, folder/format/overwrite/save booleans; no implicit forget', async () => {
+test('exact start args allow vault replacement, folder/format/quality; no implicit forget', async () => {
   let h = await ready({ source: 'vault', settings: { save_token: true } });
   await h.edit('token', '  replacement fixture  ');
   await h.edit('format', 'prores-mov');
+  h.e.resolution.value = '4';
+  h.e.fps.value = '120';
   h.e.overwrite.checked = true;
   h.e['save-token'].checked = false;
   await h.edit('sticker-set', '  Pack  ');
@@ -307,6 +313,8 @@ test('exact start args allow vault replacement, folder/format/overwrite/save boo
       format_id: 'prores-mov',
       overwrite: true,
       save_token: false,
+      resolution: 4,
+      fps: 120,
     },
   });
   assert.equal(h.e.fields.disabled, true);

@@ -25,9 +25,9 @@ $codec = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'codec\codec-rel
 $dist = Join-Path $repo 'dist'
 $sourceZip = Join-Path $dist $codec.source_zip
 $config = Get-Content -Raw -LiteralPath (Join-Path $repo 'src-tauri\tauri.conf.json') | ConvertFrom-Json
-if ($config.version -ne '3.0.1' -or $config.productName -ne 'tgsBoom' -or
+if ($config.version -ne '3.1.0' -or $config.productName -ne 'tgsBoom' -or
     $config.bundle.windows.nsis.installMode -ne 'currentUser' -or $config.bundle.windows.webviewInstallMode.type -ne 'embedBootstrapper') {
-    throw 'Expected tgsBoom 3.0.1 with per-user NSIS and embedded WebView2 bootstrapper.'
+    throw 'Expected tgsBoom 3.1.0 with per-user NSIS and embedded WebView2 bootstrapper.'
 }
 $seven = (Get-Command 7z.exe -ErrorAction SilentlyContinue).Source
 if (!$seven) { $seven = Join-Path $env:ProgramFiles '7-Zip\7z.exe' }
@@ -35,7 +35,7 @@ if (!(Test-Path -LiteralPath $seven -PathType Leaf)) { throw '7-Zip is required 
 $hostInfo = @(& rustc.exe -vV)
 if ($LASTEXITCODE -ne 0 -or $hostInfo -notcontains 'host: x86_64-pc-windows-msvc') { throw 'Use a native x86_64-pc-windows-msvc Rust toolchain.' }
 if ($env:CARGO_BUILD_TARGET) { throw 'Unset CARGO_BUILD_TARGET: this script builds for the native x64 MSVC host.' }
-$bundle = Join-Path $release 'bundle\nsis\tgsBoom_3.0.1_x64-setup.exe'
+$bundle = Join-Path $release 'bundle\nsis\tgsBoom_3.1.0_x64-setup.exe'
 $cli = Join-Path $repo 'node_modules\.bin\tauri.cmd'
 $previousTarget = $env:CARGO_TARGET_DIR
 Push-Location -LiteralPath $repo
@@ -82,7 +82,7 @@ try {
     }
     foreach ($file in (Get-ChildItem -LiteralPath (Join-Path $vendor 'licenses') -File)) { $members["licenses\$($file.Name)"] = $file.FullName }
     $hashes = [ordered]@{}
-    $cliName = 'tgsBoom-3.0.1-windows-x64-cli.zip'
+    $cliName = 'tgsBoom-3.1.0-windows-x64-cli.zip'
     $cliOut = Join-Path $dist $cliName
     $inspect = Join-Path ([IO.Path]::GetTempPath()) ('tgsBoom-inspect-' + [guid]::NewGuid())
     [void](New-Item -ItemType Directory -Path $inspect)
@@ -121,7 +121,7 @@ try {
         [IO.File]::Copy($packed, $cliOut, $true)
     } finally { Remove-Item -LiteralPath $inspect -Recurse -Force }
 
-    $name = 'tgsBoom-3.0.1-windows-x64-setup.exe'
+    $name = 'tgsBoom-3.1.0-windows-x64-setup.exe'
     $out = Join-Path $dist $name
     [IO.File]::Copy($bundle, $out, $true)
     $sha = (Get-FileHash -LiteralPath $out).Hash.ToLowerInvariant()
@@ -143,7 +143,7 @@ try {
         ffmpegSource = [ordered]@{ file = $codec.source_zip; sha256 = $expectedSource; bytes = (Get-Item -LiteralPath $sourceZip).Length }
         buildInputSha256 = $inputs; installedPayloadSha256 = $hashes
     }
-    [IO.File]::WriteAllText((Join-Path $dist 'tgsBoom-3.0.1-windows-x64-build.json'), ($report | ConvertTo-Json -Depth 5) + "`n")
+    [IO.File]::WriteAllText((Join-Path $dist 'tgsBoom-3.1.0-windows-x64-build.json'), ($report | ConvertTo-Json -Depth 5) + "`n")
     Write-Host "$out`nSHA-256 $sha`nFFmpeg corresponding source: $sourceZip`nSHA-256 $expectedSource"
 } finally {
     $env:CARGO_TARGET_DIR = $previousTarget

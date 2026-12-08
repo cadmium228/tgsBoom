@@ -1,16 +1,8 @@
-.venv/
 .staging/
 .zcode/
 __pycache__/
 *.py[cod]
-.pytest_cache/
-.coverage
-htmlcov/
-config.json
-output/
 dist/
-build/work/
-*.spec.bak
 *.log
 *.part
 /node_modules/

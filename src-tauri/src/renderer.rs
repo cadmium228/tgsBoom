@@ -435,13 +435,17 @@ impl Renderer for WebRenderer {
             width,
             height,
             frames,
+            frame_step,
         } = spec;
         check_cancel(cancel)?;
         ensure!(
             data.is_object()
                 && (1..=4096).contains(&width)
                 && (1..=4096).contains(&height)
-                && (1..=1800).contains(&frames),
+                && (1..=7200).contains(&frames)
+                && frame_step.is_finite()
+                && frame_step > 0.0
+                && frame_step <= 120.0,
             "Некорректные параметры рендера Lottie."
         );
         check_data(data, 0, cancel)?;
@@ -450,11 +454,13 @@ impl Renderer for WebRenderer {
             data: &'a Value,
             width: u32,
             height: u32,
+            frame_step: f64,
         }
         let bytes = serde_json::to_vec(&Init {
             data,
             width,
             height,
+            frame_step,
         })?;
         check_cancel(cancel)?;
         fs::create_dir_all(dir).context("Не удалось создать каталог PNG-кадров.")?;

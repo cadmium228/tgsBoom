@@ -92,7 +92,7 @@ pub(super) fn safe_stem(value: &str) -> String {
     {
         name.insert(0, '_');
     }
-    // Reserve the TGS suffix from the legacy 120-character limit and fit byte-limited volumes too.
+    // Reserve the TGS suffix from the historical 120-character limit and fit byte-limited volumes too.
     let end = name
         .char_indices()
         .take(116)

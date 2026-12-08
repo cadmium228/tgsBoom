@@ -50,13 +50,25 @@ def verify_pixels(raw):
         assert rgba(2, 2)[3] < 10 and rgba(62 - center, 32)[3] < 10, (frame, 'background/old position')
 
 
+def verify_scaled(raw):
+    size, count, stride = 128, 15, 128 * 128 * 4
+    assert len(raw) == count * stride, f"unexpected quality byte count: {len(raw)}"
+    for frame, center in [(0, 32), (count - 1, 92)]:
+        def rgba(x, y):
+            start = stride * frame + 4 * (y * size + x)
+            return tuple(raw[start:start + 4])
+        red = rgba(center, 64)
+        assert red[0] > 180 and red[1] < 55 and 108 <= red[3] <= 148, (frame, red)
+        assert rgba(4, 4)[3] < 10, (frame, 'background')
+
+
 def check(dist, probe, root):
     cli, encoder = dist / 'tgsBoom-CLI.exe', dist / 'tools' / 'ffmpeg.exe'
     assert cli.is_file() and encoder.is_file(), 'expected installed layout with tools/ffmpeg.exe'
     os_root = Path(os.environ['SystemRoot'])
     env = {**os.environ, 'PATH': os.pathsep.join(map(str, [os_root / 'System32', os_root])),
            'APPDATA': str(root / 'roaming'), 'LOCALAPPDATA': str(root / 'local'),
-           'WEBVIEW2_USER_DATA_FOLDER': str(root / 'webview'), 'PLAYWRIGHT_BROWSERS_PATH': str(root / 'no-browser')}
+           'WEBVIEW2_USER_DATA_FOLDER': str(root / 'webview')}
     env.pop('TELEGRAM_BOT_TOKEN', None)
     source = root / 'анимация.tgs'
     formats = {'png': ('', 'png', None), 'webm-vp9': ('webm', 'vp9', 'libvpx-vp9'),
@@ -81,6 +93,17 @@ def check(dist, probe, root):
         raw = run([encoder, '-v', 'error', *inp, '-map', '0:v:0', '-pix_fmt', 'rgba', '-f', 'rawvideo', '-'], env)
         verify_pixels(raw)
         print(f'PASS {fmt}: {SIZE}x{SIZE}, {COUNT} moving frames, {fps} fps, transparent + translucent pixels', flush=True)
+
+    source.write_bytes(gzip.compress(json.dumps(animation(25, start=3)).encode()))
+    quality = root / 'quality'
+    result = run([cli, '--input-file', source, '--output', quality, '--format', 'webm-vp9', '--scale', '2', '--fps', '120'], env)
+    (out,) = quality.rglob('*.webm')
+    stream, = json.loads(run([probe, '-v', 'error', '-select_streams', 'v:0', '-show_streams', '-of', 'json', out]))['streams']
+    assert (stream['width'], stream['height'], stream['codec_name']) == (128, 128, 'vp9'), stream
+    assert abs(float(Fraction(stream['r_frame_rate'])) - 120) < 0.001, stream['r_frame_rate']
+    raw = run([encoder, '-v', 'error', '-c:v', 'libvpx-vp9', '-i', out, '-map', '0:v:0', '-pix_fmt', 'rgba', '-f', 'rawvideo', '-'], env)
+    verify_scaled(raw)
+    print('PASS quality: 2x resolution, 120 fps, 15 resampled transparent frames', flush=True)
 
 
 if __name__ == '__main__':

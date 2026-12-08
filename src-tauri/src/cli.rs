@@ -19,6 +19,8 @@ const HELP: &str = "tgsBoom-CLI — анимированные стикеры Te
                tgsBoom-CLI --input-file <файл.tgs> [параметры]\n\n\
   --output <папка>       Куда сохранить результат\n\
   --format <формат>      auto, png, webm-vp9, webm-vp8, prores-mov, qtrle-mov, prores-mxf\n\
+  --scale <1|2|4|max>    Разрешение: исходное, 2×, 4× или максимум (до 4096 px)\n\
+  --fps <source|60|120>  Частота кадров результата\n\
   --overwrite            Заменить готовые результаты\n\
   --ffmpeg <путь>        Использовать указанный FFmpeg вместо комплектного\n\
   --save-token           Сохранить токен в Windows Credential Manager\n\
@@ -35,6 +37,8 @@ struct Options {
     file: Option<PathBuf>,
     output: Option<PathBuf>,
     format: Option<String>,
+    scale: Option<u32>,
+    fps: Option<u32>,
     ffmpeg: Option<PathBuf>,
     overwrite: bool,
     save_token: Option<bool>,
@@ -62,7 +66,10 @@ impl Options {
                 .split_once('=')
                 .map_or((arg.as_str(), None), |(k, v)| (k, Some(v)));
             if inline.is_some()
-                && !matches!(flag, "--input-file" | "--output" | "--ffmpeg" | "--format")
+                && !matches!(
+                    flag,
+                    "--input-file" | "--output" | "--ffmpeg" | "--format" | "--scale" | "--fps"
+                )
             {
                 bail!("У флага {flag} нет значения.");
             }
@@ -86,6 +93,25 @@ impl Options {
                         FORMATS.join(", ")
                     );
                     options.format = Some(fmt);
+                }
+                "--scale" => {
+                    let scale = value()?;
+                    options.scale = Some(match scale.as_str() {
+                        "1" => 1,
+                        "2" => 2,
+                        "4" => 4,
+                        "max" => 0,
+                        _ => bail!("Масштаб должен быть 1, 2, 4 или max."),
+                    });
+                }
+                "--fps" => {
+                    let fps = value()?;
+                    options.fps = Some(match fps.as_str() {
+                        "source" => 0,
+                        "60" => 60,
+                        "120" => 120,
+                        _ => bail!("FPS должен быть source, 60 или 120."),
+                    });
                 }
                 "--overwrite" => options.overwrite = true,
                 "--verbose" => options.verbose = true,
@@ -250,6 +276,8 @@ pub fn run_cli() -> Result<i32> {
             .unwrap_or_else(|| Path::new(&config.output_dir)),
     )?;
     let format_id = options.format.unwrap_or_else(|| config.last_format.clone());
+    let scale = options.scale.unwrap_or(config.resolution);
+    let fps = options.fps.unwrap_or(config.fps);
     let ffmpeg_path = options
         .ffmpeg
         .or_else(|| (!config.ffmpeg_path.is_empty()).then(|| PathBuf::from(&config.ffmpeg_path)));
@@ -275,6 +303,8 @@ pub fn run_cli() -> Result<i32> {
         config.last_format = format_id.clone();
         config.save_token = save;
         config.overwrite = options.overwrite;
+        config.resolution = scale;
+        config.fps = fps;
         config.ffmpeg_path = ffmpeg_path
             .as_deref()
             .map_or_else(String::new, |p| p.to_string_lossy().into_owned());
@@ -298,6 +328,8 @@ pub fn run_cli() -> Result<i32> {
         format_id,
         overwrite: options.overwrite,
         ffmpeg_path,
+        scale,
+        fps,
     };
     let mut job = Some((request, options.file, options.verbose));
     #[cfg(windows)]
@@ -336,11 +368,20 @@ mod tests {
     }
 
     #[test]
-    fn parse_pack_and_explicit_overwrite() {
-        let o = parse(&["Pack", "--format=webm-vp9", "--output", "D:/Files"]).unwrap();
+    fn parse_pack_and_render_quality() {
+        let o = parse(&[
+            "Pack",
+            "--format=webm-vp9",
+            "--output",
+            "D:/Files",
+            "--scale=max",
+            "--fps=120",
+        ])
+        .unwrap();
         assert_eq!(o.pack.as_deref(), Some("Pack"));
         assert!(!o.overwrite);
         assert_eq!(o.format.as_deref(), Some("webm-vp9"));
+        assert_eq!((o.scale, o.fps), (Some(0), Some(120)));
         assert!(parse(&["Pack", "--overwrite"]).unwrap().overwrite);
     }
 
@@ -352,13 +393,15 @@ mod tests {
             &["--format", "unknown"],
             &["--output", "--verbose"],
             &["Pack", "Pack2"],
+            &["Pack", "--scale", "3"],
+            &["Pack", "--fps", "90"],
         ] {
             assert!(parse(args).is_err(), "{args:?}");
         }
     }
 
     #[test]
-    fn legacy_exit_codes() {
+    fn documented_exit_codes() {
         let mut report = Report {
             converted: 0,
             skipped: 0,

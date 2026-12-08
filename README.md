@@ -4,19 +4,19 @@
 
 tgsBoom converts animated Telegram stickers (`.tgs`) to transparent video or PNG frames. Version 3 is built on Rust and Tauri for Windows 10/11 x64.
 
-- [Download the GUI installer](https://github.com/cadmium228/tgsBoom/releases/download/v3.0.1/tgsBoom-3.0.1-windows-x64-setup.exe)
-- [Download the portable CLI ZIP](https://github.com/cadmium228/tgsBoom/releases/download/v3.0.1/tgsBoom-3.0.1-windows-x64-cli.zip)
-- [Release notes, checksums, and corresponding source](https://github.com/cadmium228/tgsBoom/releases/tag/v3.0.1)
+- [Download the GUI installer](https://github.com/cadmium228/tgsBoom/releases/download/v3.1.0/tgsBoom-3.1.0-windows-x64-setup.exe)
+- [Download the portable CLI ZIP](https://github.com/cadmium228/tgsBoom/releases/download/v3.1.0/tgsBoom-3.1.0-windows-x64-cli.zip)
+- [Release notes, checksums, and corresponding source](https://github.com/cadmium228/tgsBoom/releases/tag/v3.1.0)
 
 ![tgsBoom desktop window with sample conversion settings](docs/gui-tauri.png)
 
 ## Convert a sticker pack in the desktop app
 
-1. Open the downloaded `tgsBoom-3.0.1-windows-x64-setup.exe`. It installs for the current Windows user. Launch **tgsBoom** from Start, or open `tgsBoom.exe` in the installation folder.
+1. Open the downloaded `tgsBoom-3.1.0-windows-x64-setup.exe`. It installs for the current Windows user. Launch **tgsBoom** from Start, or open `tgsBoom.exe` in the installation folder.
 2. Paste a bot token from [BotFather](https://t.me/BotFather) into **Токен бота** and a pack name or `https://t.me/addstickers/...` link into **Стикерпак**. Check **Сохранить токен в Windows** only if you want to remember the token.
 3. Choose the output folder and format, then click **Начать конвертацию** or press **F5**. **Открыть папку** opens the result. Finished files are skipped unless you enable overwrite.
 
-The installer includes FFmpeg and the local Lottie renderer. You do not need Python, Playwright, a separate Chromium download, or `ffmpeg` on `PATH`. The app uses Microsoft Edge WebView2: setup embeds the **bootstrapper, not the runtime**. If WebView2 is missing, setup needs an Internet connection to download it. Telegram packs also need a connection to the Bot API. The CLI can convert a local file without contacting Telegram.
+The installer includes FFmpeg and the local Lottie renderer. You do not need a separate browser, a Python runtime, or `ffmpeg` on `PATH`. The app uses Microsoft Edge WebView2: setup embeds the **bootstrapper, not the runtime**. If WebView2 is missing, setup needs an Internet connection to download it. Telegram packs also need a connection to the Bot API. The CLI can convert a local file without contacting Telegram.
 
 By default, output goes under `Documents\tgsBoom` (or `tgsBoom` in your home folder if `Documents` is absent). For a pack, `<pack>\tgs` holds the source stickers and `<pack>\video` holds videos or frame folders. Non-secret settings live in `%APPDATA%\tgsBoom\settings.json`. Saved tokens use Windows Credential Manager. For automation, pass the token through `TELEGRAM_BOT_TOKEN`, not a command-line argument.
 
@@ -32,6 +32,12 @@ By default, output goes under `Documents\tgsBoom` (or `tgsBoom` in your home fol
 | `png` | Directory starting at `frame_00000.png` | Individual transparent frames; does not use FFmpeg |
 
 Only animated TGS stickers are converted. Static and video stickers are skipped. To check transparency, place the export over a colored background in your editor; a black preview alone does not mean there is no alpha channel.
+
+## Quality and frame rate
+
+The **Качество** row sets the render size and output frame rate. Resolution presets are source, 2×, 4× and maximum (up to 4096 px on the long side). FPS presets are source, 60 and 120. Raising FPS samples the Lottie animation between its source frames: playback becomes smoother, but detail that was never authored does not appear. Higher settings take more time and disk space.
+
+The CLI accepts `--scale 1|2|4|max` and `--fps source|60|120`.
 
 ## Use the optional command line
 
@@ -64,10 +70,10 @@ The script restores the local npm Tauri CLI **2.12.4** if absent, verifies the p
 
 | Local output in `dist\` | Contents |
 | --- | --- |
-| `tgsBoom-3.0.1-windows-x64-setup.exe` | Per-user installer |
-| `tgsBoom-3.0.1-windows-x64-cli.zip` | Portable CLI with FFmpeg, license notices, and the WebView2 bootstrapper |
+| `tgsBoom-3.1.0-windows-x64-setup.exe` | Per-user installer |
+| `tgsBoom-3.1.0-windows-x64-cli.zip` | Portable CLI with FFmpeg, license notices, and the WebView2 bootstrapper |
 | `*.sha256` | Checksums; compare with `Get-FileHash` |
-| `tgsBoom-3.0.1-windows-x64-build.json` | Tool versions, input and installed-file hashes |
+| `tgsBoom-3.1.0-windows-x64-build.json` | Tool versions, input and installed-file hashes |
 | `tgsBoom-ffmpeg-9.1-win64-lgpl-source.zip` and `.zip.sha256` | Exact encoder sources, runtime sources, notices and rebuild scripts; not embedded in the installer |
 
 The build script verifies the FFmpeg source ZIP, assembling it from pinned inputs if it is missing. For redistribution, provide this archive alongside the installer as described in the [third-party notices](THIRD_PARTY_NOTICES.md#before-redistributing-a-binary). It is not needed to install or use the app.
@@ -75,7 +81,7 @@ The build script verifies the FFmpeg source ZIP, assembling it from pinned input
 The installer includes `licenses\Rust-NOTICES.zip` with the Windows x64 Cargo inventory and available license texts. To regenerate it and a separate archive of locked `.crate` sources after a build, use Python 3.11+ with the populated Cargo cache:
 
 ```powershell
-python -I .\packaging\rust-notices.py --sources .\dist\tgsBoom-3.0.1-rust-dependency-sources.zip
+python -I .\packaging\rust-notices.py --sources .\dist\tgsBoom-3.1.0-rust-dependency-sources.zip
 ```
 
 This reproduces the selected inputs and installer layout, not necessarily a byte-identical setup file across Windows SDKs, toolchains and timestamps. The Rust source archive and the FFmpeg corresponding-source archive serve different components; keep both for a release review.
@@ -104,6 +110,6 @@ For a manual release build, use the local CLI and the project-local tools overla
 
 For Rust tests, run `cargo test --manifest-path src-tauri/Cargo.toml --locked` after staging. The [desktop smoke test](tests/desktop_smoke.py) takes a built app directory and a developer copy of `ffprobe`; it generates a local animation and checks motion, frame rate and alpha across all output formats. Users do not need Python or `ffprobe`.
 
-## Legacy v2 and licensing
+## Licensing
 
-`legacy/python/` archives the v2 implementation; the Tauri build does not use or package it. The [v2.0.0 usage and build instructions](https://github.com/cadmium228/tgsBoom/blob/v2.0.0/README.md) cover `tgsBoom-GUI.exe`, PyInstaller and `--install-browser`. Do not follow those install steps for v3. See the [project license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md) for the current desktop build.
+See the [project license](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).

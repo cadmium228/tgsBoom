@@ -26,6 +26,8 @@ pub struct JobRequest {
     pub format_id: String,
     pub overwrite: bool,
     pub ffmpeg_path: Option<PathBuf>,
+    pub scale: u32,
+    pub fps: u32,
 }
 
 #[derive(Clone, Serialize)]
@@ -51,6 +53,8 @@ pub struct FrameSpec {
     pub width: u32,
     pub height: u32,
     pub frames: u32,
+    /// Source frames advanced per output frame. 1.0 keeps the source rate.
+    pub frame_step: f64,
 }
 
 pub trait Renderer {
@@ -210,6 +214,53 @@ fn check_cancel(cancel: &AtomicBool) -> Result<()> {
     Ok(())
 }
 
+const MAX_OUTPUT_SIDE: f64 = 4096.0;
+const MAX_OUTPUT_FRAMES: u32 = 7200;
+
+/// Resolve the requested render size and target frame rate for one animation.
+fn render_spec(animation: &Animation, scale: u32, fps: u32) -> Result<(FrameSpec, f64)> {
+    ensure!(
+        matches!(scale, 0 | 1 | 2 | 4),
+        "Некорректный масштаб рендера."
+    );
+    ensure!(matches!(fps, 0 | 60 | 120), "Некорректный FPS.");
+    let longest = animation.width.max(animation.height) as f64;
+    let factor = if scale == 0 {
+        (MAX_OUTPUT_SIDE / longest).floor().max(1.0)
+    } else {
+        f64::from(scale)
+    };
+    let width = (animation.width as f64 * factor).round() as u32;
+    let height = (animation.height as f64 * factor).round() as u32;
+    ensure!(
+        (1..=4096).contains(&width) && (1..=4096).contains(&height),
+        "Выбранное разрешение выходит за предел 4096 пикселей."
+    );
+    let target = if fps == 0 {
+        animation.fps
+    } else {
+        f64::from(fps)
+    };
+    ensure!(
+        target.is_finite() && (1.0..=120.0).contains(&target),
+        "FPS должен быть от 1 до 120."
+    );
+    let frames = (f64::from(animation.frames) * target / animation.fps).ceil() as u32;
+    ensure!(
+        (1..=MAX_OUTPUT_FRAMES).contains(&frames),
+        "После изменения FPS анимация длиннее {MAX_OUTPUT_FRAMES} кадров. Выберите меньший FPS."
+    );
+    Ok((
+        FrameSpec {
+            width,
+            height,
+            frames,
+            frame_step: animation.fps / target,
+        },
+        target,
+    ))
+}
+
 struct Job<'a> {
     request: &'a JobRequest,
     renderer: &'a dyn Renderer,
@@ -350,35 +401,26 @@ impl<'a> Job<'a> {
         };
         let scratch = Scratch::new(dest.parent().context("Отсутствует каталог результата.")?)?;
         let frames = child_directory(&scratch.0, "frames")?;
+        let (spec, target_fps) = render_spec(&animation, self.request.scale, self.request.fps)?;
         self.renderer
-            .render(
-                &animation.data,
-                FrameSpec {
-                    width: animation.width,
-                    height: animation.height,
-                    frames: animation.frames,
-                },
-                &frames,
-                self.cancel,
-                &mut |n| {
-                    if n == 1 || n == animation.frames || n % 15 == 0 {
-                        self.event(
-                            "frames",
-                            format!("Кадр {n}/{}", animation.frames),
-                            n as usize,
-                            animation.frames as usize,
-                            label,
-                        );
-                    }
-                },
-            )
+            .render(&animation.data, spec, &frames, self.cancel, &mut |n| {
+                if n == 1 || n == spec.frames || n % 15 == 0 {
+                    self.event(
+                        "frames",
+                        format!("Кадр {n}/{}", spec.frames),
+                        n as usize,
+                        spec.frames as usize,
+                        label,
+                    );
+                }
+            })
             .context("Не удалось отрисовать стикер.")?;
         check_cancel(self.cancel)?;
         let actual = output::frame_count(&frames, self.cancel)?;
         ensure!(
-            actual == animation.frames,
+            actual == spec.frames,
             "Рендерер создал {actual} кадров вместо {}.",
-            animation.frames
+            spec.frames
         );
         if encoding.is_png() {
             return output::publish_sequence(
@@ -397,13 +439,7 @@ impl<'a> Job<'a> {
             label,
         );
         let staged = scratch.0.join(encoding.output_name("result"));
-        encoding.encode(
-            &frames,
-            &staged,
-            animation.fps,
-            animation.frames,
-            self.cancel,
-        )?;
+        encoding.encode(&frames, &staged, target_fps, spec.frames, self.cancel)?;
         check_cancel(self.cancel)?;
         output::publish_file(&staged, dest, self.request.overwrite)
     }

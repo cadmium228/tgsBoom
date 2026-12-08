@@ -13,7 +13,7 @@ A local file does not need a bot token. For Telegram packs, the CLI prompts for
 
 If WebView2 is missing, run MicrosoftEdgeWebview2Setup.exe from this folder
  once. That official bootstrapper needs an Internet connection. No separate
- Chromium download, Python, or FFmpeg on PATH is needed.
+ browser, Python runtime, or FFmpeg on PATH is needed.
 
 Русский: распакуйте весь ZIP. Оставьте tools\ffmpeg.exe и licenses\ рядом с
  tgsBoom-CLI.exe. Запускайте команды из PowerShell в распакованной папке.

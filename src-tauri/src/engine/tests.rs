@@ -25,6 +25,8 @@ fn request(dir: &Path) -> JobRequest {
         format_id: "png".into(),
         overwrite: false,
         ffmpeg_path: None,
+        scale: 1,
+        fps: 0,
     }
 }
 fn entries(dir: &Path) -> Vec<String> {
@@ -94,6 +96,33 @@ fn safe_path_components_keep_unicode_and_reject_devices() {
     let stem = safe_stem(&"\u{1f43e}".repeat(300));
     assert!(stem.len() <= 240 && stem.encode_utf16().count() + 5 <= 255);
     assert!(!safe_stem(&format!("{}.X", "x".repeat(115))).ends_with('.'));
+}
+
+#[test]
+fn quality_scales_vectors_and_resamples_frames() {
+    let animation = Animation::from_data(json!({
+        "w": 320, "h": 240, "fr": 30, "ip": 0, "op": 3, "layers": []
+    }))
+    .unwrap();
+    let (source, fps) = render_spec(&animation, 1, 0).unwrap();
+    assert_eq!((source.width, source.height, source.frames), (320, 240, 3));
+    assert_eq!((source.frame_step, fps), (1.0, 30.0));
+
+    let (double, fps) = render_spec(&animation, 2, 60).unwrap();
+    assert_eq!((double.width, double.height, double.frames), (640, 480, 6));
+    assert_eq!((double.frame_step, fps), (0.5, 60.0));
+
+    let (maximum, fps) = render_spec(&animation, 0, 120).unwrap();
+    assert_eq!((maximum.width, maximum.height), (3840, 2880));
+    assert_eq!((maximum.frames, maximum.frame_step, fps), (12, 0.25, 120.0));
+
+    let long = Animation::from_data(json!({
+        "w": 512, "h": 512, "fr": 1, "ip": 0, "op": 1800, "layers": []
+    }))
+    .unwrap();
+    assert!(render_spec(&long, 1, 120).is_err());
+    assert!(render_spec(&animation, 3, 0).is_err());
+    assert!(render_spec(&animation, 1, 24).is_err());
 }
 
 #[test]
@@ -202,10 +231,11 @@ impl Renderer for FakeRenderer {
             width,
             height,
             frames,
+            frame_step,
         } = spec;
         let name = data["nm"].as_str().unwrap_or_default();
         self.0.borrow_mut().push((name.into(), dir.into()));
-        assert_eq!((width, height), (16, 16));
+        assert_eq!((width, height, frame_step), (16, 16, 1.0));
         assert!(entries(dir).is_empty());
         for i in 0..frames {
             if name == "incomplete" && i > 0 {

@@ -18,6 +18,8 @@ pub struct Settings {
     pub overwrite: bool,
     pub save_token: bool,
     pub ffmpeg_path: String,
+    pub resolution: u32,
+    pub fps: u32,
 }
 
 impl Default for Settings {
@@ -31,6 +33,8 @@ impl Default for Settings {
             overwrite: false,
             save_token: false,
             ffmpeg_path: String::new(),
+            resolution: 1,
+            fps: 0,
         }
     }
 }
@@ -91,6 +95,18 @@ impl Settings {
             )
         ) {
             fields.remove("last_format");
+        }
+        if !matches!(
+            fields.get("resolution").and_then(Value::as_u64),
+            Some(0 | 1 | 2 | 4)
+        ) {
+            fields.remove("resolution");
+        }
+        if !matches!(
+            fields.get("fps").and_then(Value::as_u64),
+            Some(0 | 60 | 120)
+        ) {
+            fields.remove("fps");
         }
         serde_json::from_value(Value::Object(fields))
             .map_err(|_| anyhow!("Некорректный тип параметра в настройках."))
@@ -377,7 +393,7 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn missing_settings_and_legacy_round_trip_do_not_require_a_vault() {
+    fn missing_settings_and_older_round_trip_do_not_require_a_vault() {
         with_test_dir(|dir| {
             let path = dir.join("tgsBoom").join("settings.json");
             let defaults = Settings::load_at(&path).unwrap();
@@ -389,6 +405,8 @@ mod tests {
                 overwrite: true,
                 save_token: true,
                 ffmpeg_path: r"C:\tools\ffmpeg.exe".into(),
+                resolution: 4,
+                fps: 120,
             };
             defaults.save_at(&path).unwrap();
             settings.save_at(&path).unwrap();
@@ -398,7 +416,8 @@ mod tests {
                 serde_json::from_slice::<Value>(&bytes).unwrap(),
                 json!({
                     "output_dir": r"C:\Видео\стикеры", "last_format": "webm-vp9", "overwrite": true,
-                    "save_token": true, "ffmpeg_path": r"C:\tools\ffmpeg.exe"
+                    "save_token": true, "ffmpeg_path": r"C:\tools\ffmpeg.exe",
+                    "resolution": 4, "fps": 120
                 })
             );
             assert_eq!(fs::read_dir(path.parent().unwrap()).unwrap().count(), 1);
@@ -406,7 +425,7 @@ mod tests {
     }
 
     #[test]
-    fn legacy_fallbacks_ignore_unknown_keys_but_reject_invalid_flags() {
+    fn older_fallbacks_ignore_unknown_keys_but_reject_invalid_flags() {
         with_test_dir(|dir| {
             let path = dir.join("settings.json");
             for output in [json!(""), json!("  "), Value::Null, json!(42)] {
@@ -416,6 +435,14 @@ mod tests {
                         .to_string(),
                 )
                 .unwrap();
+                assert_eq!(Settings::load_at(&path).unwrap(), Settings::default());
+            }
+            for invalid in [json!({"resolution": 3}), json!({"resolution": "4"})] {
+                fs::write(&path, invalid.to_string()).unwrap();
+                assert_eq!(Settings::load_at(&path).unwrap(), Settings::default());
+            }
+            for invalid in [json!({"fps": 90}), json!({"fps": "120"})] {
+                fs::write(&path, invalid.to_string()).unwrap();
                 assert_eq!(Settings::load_at(&path).unwrap(), Settings::default());
             }
             for name in ["overwrite", "save_token"] {

@@ -6,7 +6,8 @@
   let stage = "load";
   try {
     const bytes = await invoke("renderer_init");
-    const { data, width, height } = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    const { data, width, height, frame_step } = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+    if (!Number.isFinite(frame_step) || frame_step <= 0) throw new Error("Invalid frame step");
     const canvas = document.getElementById("frame");
     canvas.width = width;
     canvas.height = height;
@@ -39,7 +40,7 @@
     let grant = await invoke("renderer_ready");
     while (grant !== null) {
       stage = "draw";
-      animation.goToAndStop(grant.index, true);
+      animation.goToAndStop(grant.index * frame_step, true);
       if (renderFailed) throw new Error("Frame failed");
       stage = "png";
       const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));

@@ -4,6 +4,7 @@
   const el = id => document.getElementById(id);
   const form = el('job-form'), token = el('token'), pack = el('sticker-set'), output = el('output-root');
   const format = el('format'), save = el('save-token'), forget = el('forget');
+  const resolution = el('resolution'), fps = el('fps');
   const start = el('start'), cancel = el('cancel'), open = el('open-output');
   const log = el('log'), entries = el('log-entries'), dialog = el('confirmation');
   const clock = new Intl.DateTimeFormat('ru-RU', {hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'});
@@ -110,7 +111,9 @@
   function checkBootstrap(data) {
     const s = data?.settings;
     if (!s || typeof s.output_dir !== 'string' || typeof s.last_format !== 'string' || typeof s.overwrite !== 'boolean' ||
-        typeof s.save_token !== 'boolean' || typeof data.has_token !== 'boolean' || typeof data.version !== 'string' ||
+        typeof s.save_token !== 'boolean' || !Number.isInteger(s.resolution) || ![0, 1, 2, 4].includes(s.resolution) ||
+        !Number.isInteger(s.fps) || ![0, 60, 120].includes(s.fps) ||
+        typeof data.has_token !== 'boolean' || typeof data.version !== 'string' ||
         ![null, 'environment', 'vault'].includes(data.token_source)) throw new Error('Получены неполные настройки.');
     return data;
   }
@@ -143,6 +146,8 @@
       output.value = data.settings.output_dir;
       format.value = Object.hasOwn(hints, data.settings.last_format) ? data.settings.last_format : 'auto';
       text('format-hint', hints[format.value]);
+      resolution.value = String(data.settings.resolution);
+      fps.value = String(data.settings.fps);
       el('overwrite').checked = data.settings.overwrite;
       applySource(data); save.checked = data.settings.save_token;
       optional('version', data.version ? `v${safe(data.version)}` : '');
@@ -193,7 +198,8 @@
     if (!valid()) return;
     ++credentialsRevision;
     const request = {token: fromEnvironment ? '' : token.value.trim(), sticker_set: pack.value.trim(), output_root: output.value.trim(),
-      format_id: format.value, overwrite: el('overwrite').checked, save_token: save.checked};
+      format_id: format.value, overwrite: el('overwrite').checked, save_token: save.checked,
+      resolution: Number(resolution.value), fps: Number(fps.value)};
     const run = {secret: request.token, checkVault: !fromEnvironment && request.save_token, accepted: false, cancelRequested: false, cancelSent: false,
       total: 0, items: new Set(), sticker: '', stage: ''};
     job = run; retry = false; outputDir = ''; entries.replaceChildren(); text('utility-note', '');

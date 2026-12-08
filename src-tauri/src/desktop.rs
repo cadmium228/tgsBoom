@@ -52,6 +52,8 @@ struct Form {
     format_id: String,
     overwrite: bool,
     save_token: bool,
+    resolution: u32,
+    fps: u32,
 }
 
 #[derive(Clone, Serialize)]
@@ -118,6 +120,14 @@ fn prepare(app: &AppHandle, form: Form) -> Result<JobRequest> {
         "Выберите формат экспорта из списка."
     );
     ensure!(
+        matches!(form.resolution, 0 | 1 | 2 | 4),
+        "Выберите разрешение из списка."
+    );
+    ensure!(
+        matches!(form.fps, 0 | 60 | 120),
+        "Выберите частоту кадров из списка."
+    );
+    ensure!(
         !form.output_root.trim().is_empty(),
         "Укажите папку результата."
     );
@@ -146,6 +156,8 @@ fn prepare(app: &AppHandle, form: Form) -> Result<JobRequest> {
     config.output_dir = output_root.to_string_lossy().into_owned();
     config.last_format = form.format_id.clone();
     config.overwrite = form.overwrite;
+    config.resolution = form.resolution;
+    config.fps = form.fps;
     config.save()?;
     Ok(JobRequest {
         token,
@@ -157,6 +169,8 @@ fn prepare(app: &AppHandle, form: Form) -> Result<JobRequest> {
             app,
             Some(Path::new(&config.ffmpeg_path)).filter(|p| p.is_absolute() && p.is_file()),
         ),
+        scale: form.resolution,
+        fps: form.fps,
     })
 }
 
@@ -387,7 +401,7 @@ fn bind_shortcuts(window: &WebviewWindow) -> tauri::Result<()> {
 pub fn run_gui() -> Result<()> {
     builder()
         .setup(|app| {
-            let (mut width, mut height) = (960.0_f64, 760.0_f64);
+            let (mut width, mut height) = (960.0_f64, 820.0_f64);
             if let Some(monitor) = app.primary_monitor()? {
                 let size = monitor
                     .work_area()
@@ -400,7 +414,7 @@ pub fn run_gui() -> Result<()> {
                 WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                     .title("tgsBoom")
                     .inner_size(width, height)
-                    .min_inner_size(width.min(760.), height.min(650.))
+                    .min_inner_size(width.min(760.), height.min(720.))
                     .center()
                     .background_color(tauri::window::Color(0, 0, 0, 255))
                     .on_navigation(main_navigation)

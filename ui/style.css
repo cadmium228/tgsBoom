@@ -112,6 +112,9 @@ html[data-input="pointer"] .field:focus-visible { outline: 0; box-shadow: inset 
 }
 .text-action:active { color: var(--ink); background: var(--edge); text-decoration-thickness: 2px; }
 .overwrite { margin-block-start: var(--s2); }
+.quality-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: var(--s2); }
+.quality-item { display: flex; flex-direction: column; gap: var(--s1); min-inline-size: 0; }
+.quality-caption { color: var(--muted); font-size: var(--caption); }
 .folder-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); }
 .select-wrap { position: relative; }
 select.field { appearance: none; padding-inline-end: 3rem; }

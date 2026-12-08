@@ -78,6 +78,37 @@
                   <label class="check overwrite"><input id="overwrite" type="checkbox">Перезаписывать существующие файлы</label>
                 </div>
               </div>
+              <div class="field-row">
+                <span class="field-label" id="quality-label">Качество</span>
+                <div class="field-controls">
+                  <div class="quality-row">
+                    <label class="quality-item">
+                      <span class="quality-caption">Разрешение</span>
+                      <span class="select-wrap">
+                        <select class="field" id="resolution" aria-describedby="quality-hint">
+                          <option value="1">Исходное</option>
+                          <option value="2">2×</option>
+                          <option value="4">4×</option>
+                          <option value="0">Максимум</option>
+                        </select>
+                        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>
+                      </span>
+                    </label>
+                    <label class="quality-item">
+                      <span class="quality-caption">FPS</span>
+                      <span class="select-wrap">
+                        <select class="field" id="fps" aria-describedby="quality-hint">
+                          <option value="0">Исходный</option>
+                          <option value="60">60</option>
+                          <option value="120">120</option>
+                        </select>
+                        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>
+                      </span>
+                    </label>
+                  </div>
+                  <p id="quality-hint" class="hint">2×/4× — чётче; 60/120 FPS — плавнее. Файл и время растут.</p>
+                </div>
+              </div>
             </section>
           </fieldset>
         </form>

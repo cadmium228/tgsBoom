@@ -1,8 +1,8 @@
 # tgsBoom desktop design
 
-> The Russian conversion bench for the Tauri desktop application. The original Windows layout is pictured in `docs/gui.png`; `ui/index.html`, `ui/style.css` and `ui/app.js` implement the port.
+> The Russian conversion bench for the Tauri desktop application. `ui/index.html`, `ui/style.css` and `ui/app.js` implement the window.
 
-Updated: 2026-12-08
+Updated: 2026-12-09
 
 ## Direction
 
@@ -38,7 +38,7 @@ The original variable Geologica file and its OFL license ship under `ui/assets/`
 - Font-relative container queries also stack the workspace when enlarged text leaves it at most 40 rem of usable width. At extremely narrow text measures, the path and picker stack, as do log timecodes and messages.
 - At desktop heights up to 43 rem, use 16 px vertical page insets, 12 px between major groups and 8 px after form headings to keep the transport in view.
 - Desktop entries and transport buttons are at least 40 px high; narrow or coarse-pointer controls use at least 44 px. The port uses a compact 4 px radius, not pill buttons or rounded cards.
-- Use a masked password field, native checkboxes, a native select for format IDs, a native progress element and a labelled modal dialog for confirmation. Secondary controls remain visible when unavailable. Form controls, actions, then the journal follow the work order without positive tab indices.
+- Use a masked password field, native checkboxes, native selects for format, resolution and FPS, a native progress element and a labelled modal dialog for confirmation. Resolution and FPS share one Качество row with two native selects. Secondary controls remain visible when unavailable. Form controls, actions, then the journal follow the work order without positive tab indices.
 - **F5** starts or retries; **Escape** dismisses a confirmation first, otherwise requests cancellation during a run. **Ctrl+O** opens the reported result directory or the entered root. Editing the root makes it the new target. In the focused journal, **Ctrl+A** selects its entries for copying with **Ctrl+C**.
 
 ## Feedback and privacy
@@ -48,4 +48,4 @@ The original variable Geologica file and its OFL license ship under `ui/assets/`
 - The rule has no percentage until a denominator is known. Completed sticker events and measured frames have explicitly different units; an active sticker index is not a count of completed outputs. Only the final report provides converted, skipped, failed and cancelled outcomes. There is no elapsed-time estimate, interpolation or idle motion, including in reduced-motion mode.
 - Real log entries carry local `HH:MM:SS` timestamps. Frame ticks update the readout rather than flooding the log. Keep up to 1,000 entries for the run, wrapping long messages and preserving a reader’s scroll position when they are away from the end.
 - An existing credential is represented by its source and a masked placeholder, never by a secret fetched into the page. A new typed token may replace the stored credential. An environment token takes precedence; the field and save option are unavailable in that state. Removing a saved token from Windows requires a separate, confirmed action. Unchecking the save option does not invoke removal.
-- Do not store tokens in frontend persistence or URLs. Native messages, filenames and errors are rendered as text, with typed and Telegram-shaped credentials redacted. The dependency note distinguishes the installer’s FFmpeg from PNG frame export, which does not use it. Do not carry the former Python/Playwright installation instructions into this GUI.
+- Do not store tokens in frontend persistence or URLs. Native messages, filenames and errors are rendered as text, with typed and Telegram-shaped credentials redacted. The dependency note distinguishes the installer’s FFmpeg from PNG frame export, which does not use it.
