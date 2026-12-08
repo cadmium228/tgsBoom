@@ -28,7 +28,7 @@ jobs:
             cargo test --manifest-path src-tauri/Cargo.toml --locked --release --all-targets
       - name: Collect dependency sources
         run: |
-          python -I packaging/rust-notices.py --output "$env:RUNNER_TEMP\Rust-NOTICES.zip" --sources dist/tgsBoom-3.0.0-rust-dependency-sources.zip
+          python -I packaging/rust-notices.py --output "$env:RUNNER_TEMP\Rust-NOTICES.zip" --sources dist/tgsBoom-3.0.1-rust-dependency-sources.zip
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (!(Test-Path -LiteralPath 'dist/tgsBoom-ffmpeg-9.1-win64-lgpl-source.zip')) { throw 'Missing FFmpeg source archive' }
       - name: Attach corresponding sources

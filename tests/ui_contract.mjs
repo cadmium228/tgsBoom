@@ -112,7 +112,7 @@ function fresh(config = {}) {
     },
     has_token: !!config.source,
     token_source: config.source || null,
-    version: '3.0.0',
+    version: '3.0.1',
   };
   const calls = [],
     listeners = new Map(),
@@ -276,7 +276,7 @@ test('bootstrap deadline ignores late responses and allows restart', async () =>
   await h.submit();
   delayed.resolve({ ...h.state, version: 'stale' });
   await tick();
-  assert.equal(h.e.version.textContent, 'v3.0.0');
+  assert.equal(h.e.version.textContent, 'v3.0.1');
   assert.equal(h.listeners.size, 4);
 });
 test('validation focuses first invalid field, preserves typed data, no IPC start', async () => {

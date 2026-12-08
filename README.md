@@ -4,15 +4,15 @@
 
 tgsBoom converts animated Telegram stickers (`.tgs`) to transparent video or PNG frames. Version 3 is built on Rust and Tauri for Windows 10/11 x64.
 
-- [Download the GUI installer](https://github.com/cadmium228/tgsBoom/releases/download/v3.0.0/tgsBoom-3.0.0-windows-x64-setup.exe)
-- [Download the portable CLI ZIP](https://github.com/cadmium228/tgsBoom/releases/download/v3.0.0/tgsBoom-3.0.0-windows-x64-cli.zip)
-- [Release notes, checksums, and corresponding source](https://github.com/cadmium228/tgsBoom/releases/tag/v3.0.0)
+- [Download the GUI installer](https://github.com/cadmium228/tgsBoom/releases/download/v3.0.1/tgsBoom-3.0.1-windows-x64-setup.exe)
+- [Download the portable CLI ZIP](https://github.com/cadmium228/tgsBoom/releases/download/v3.0.1/tgsBoom-3.0.1-windows-x64-cli.zip)
+- [Release notes, checksums, and corresponding source](https://github.com/cadmium228/tgsBoom/releases/tag/v3.0.1)
 
 ![tgsBoom desktop window with sample conversion settings](docs/gui-tauri.png)
 
 ## Convert a sticker pack in the desktop app
 
-1. Open the downloaded `tgsBoom-3.0.0-windows-x64-setup.exe`. It installs for the current Windows user. Launch **tgsBoom** from Start, or open `tgsBoom.exe` in the installation folder.
+1. Open the downloaded `tgsBoom-3.0.1-windows-x64-setup.exe`. It installs for the current Windows user. Launch **tgsBoom** from Start, or open `tgsBoom.exe` in the installation folder.
 2. Paste a bot token from [BotFather](https://t.me/BotFather) into **Токен бота** and a pack name or `https://t.me/addstickers/...` link into **Стикерпак**. Check **Сохранить токен в Windows** only if you want to remember the token.
 3. Choose the output folder and format, then click **Начать конвертацию** or press **F5**. **Открыть папку** opens the result. Finished files are skipped unless you enable overwrite.
 
@@ -64,10 +64,10 @@ The script restores the local npm Tauri CLI **2.12.4** if absent, verifies the p
 
 | Local output in `dist\` | Contents |
 | --- | --- |
-| `tgsBoom-3.0.0-windows-x64-setup.exe` | Per-user installer |
-| `tgsBoom-3.0.0-windows-x64-cli.zip` | Portable CLI with FFmpeg, license notices, and the WebView2 bootstrapper |
+| `tgsBoom-3.0.1-windows-x64-setup.exe` | Per-user installer |
+| `tgsBoom-3.0.1-windows-x64-cli.zip` | Portable CLI with FFmpeg, license notices, and the WebView2 bootstrapper |
 | `*.sha256` | Checksums; compare with `Get-FileHash` |
-| `tgsBoom-3.0.0-windows-x64-build.json` | Tool versions, input and installed-file hashes |
+| `tgsBoom-3.0.1-windows-x64-build.json` | Tool versions, input and installed-file hashes |
 | `tgsBoom-ffmpeg-9.1-win64-lgpl-source.zip` and `.zip.sha256` | Exact encoder sources, runtime sources, notices and rebuild scripts; not embedded in the installer |
 
 The build script verifies the FFmpeg source ZIP, assembling it from pinned inputs if it is missing. For redistribution, provide this archive alongside the installer as described in the [third-party notices](THIRD_PARTY_NOTICES.md#before-redistributing-a-binary). It is not needed to install or use the app.
@@ -75,7 +75,7 @@ The build script verifies the FFmpeg source ZIP, assembling it from pinned input
 The installer includes `licenses\Rust-NOTICES.zip` with the Windows x64 Cargo inventory and available license texts. To regenerate it and a separate archive of locked `.crate` sources after a build, use Python 3.11+ with the populated Cargo cache:
 
 ```powershell
-python -I .\packaging\rust-notices.py --sources .\dist\tgsBoom-3.0.0-rust-dependency-sources.zip
+python -I .\packaging\rust-notices.py --sources .\dist\tgsBoom-3.0.1-rust-dependency-sources.zip
 ```
 
 This reproduces the selected inputs and installer layout, not necessarily a byte-identical setup file across Windows SDKs, toolchains and timestamps. The Rust source archive and the FFmpeg corresponding-source archive serve different components; keep both for a release review.

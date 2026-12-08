@@ -4,15 +4,15 @@
 
 tgsBoom превращает анимированные стикеры Telegram (`.tgs`) в видео с прозрачностью или последовательности PNG. Версия 3 работает на Rust и Tauri и рассчитана на Windows 10/11 x64.
 
-- [Скачать установщик GUI](https://github.com/cadmium228/tgsBoom/releases/download/v3.0.0/tgsBoom-3.0.0-windows-x64-setup.exe)
-- [Скачать CLI в ZIP без установки tgsBoom](https://github.com/cadmium228/tgsBoom/releases/download/v3.0.0/tgsBoom-3.0.0-windows-x64-cli.zip)
-- [Описание релиза, контрольные суммы и исходники зависимостей](https://github.com/cadmium228/tgsBoom/releases/tag/v3.0.0)
+- [Скачать установщик GUI](https://github.com/cadmium228/tgsBoom/releases/download/v3.0.1/tgsBoom-3.0.1-windows-x64-setup.exe)
+- [Скачать CLI в ZIP без установки tgsBoom](https://github.com/cadmium228/tgsBoom/releases/download/v3.0.1/tgsBoom-3.0.1-windows-x64-cli.zip)
+- [Описание релиза, контрольные суммы и исходники зависимостей](https://github.com/cadmium228/tgsBoom/releases/tag/v3.0.1)
 
 ![Окно tgsBoom с примером настроек конвертации](docs/gui-tauri.png)
 
 ## Как конвертировать стикерпак
 
-1. Запустите скачанный `tgsBoom-3.0.0-windows-x64-setup.exe`. Он устанавливает приложение для текущего пользователя Windows. Откройте **tgsBoom** из меню «Пуск» или запустите `tgsBoom.exe` в папке установки.
+1. Запустите скачанный `tgsBoom-3.0.1-windows-x64-setup.exe`. Он устанавливает приложение для текущего пользователя Windows. Откройте **tgsBoom** из меню «Пуск» или запустите `tgsBoom.exe` в папке установки.
 2. Вставьте токен от [BotFather](https://t.me/BotFather) в поле **Токен бота**. В поле **Стикерпак** укажите короткое имя или ссылку вида `https://t.me/addstickers/...`. Чтобы запомнить токен, отметьте **Сохранить токен в Windows**.
 3. Выберите папку вывода и формат. Нажмите **Начать конвертацию** или **F5**. Кнопка **Открыть папку** покажет результат. Готовые файлы приложение пропускает, если не включить перезапись.
 
@@ -64,10 +64,10 @@ FFmpeg и библиотека Lottie уже входят в установщи�
 
 | Локальный файл в `dist\` | Содержимое |
 | --- | --- |
-| `tgsBoom-3.0.0-windows-x64-setup.exe` | Установщик для текущего пользователя |
-| `tgsBoom-3.0.0-windows-x64-cli.zip` | CLI без установки приложения, с FFmpeg, лицензиями и загрузчиком WebView2 |
+| `tgsBoom-3.0.1-windows-x64-setup.exe` | Установщик для текущего пользователя |
+| `tgsBoom-3.0.1-windows-x64-cli.zip` | CLI без установки приложения, с FFmpeg, лицензиями и загрузчиком WebView2 |
 | `*.sha256` | Контрольные суммы для сверки через `Get-FileHash` |
-| `tgsBoom-3.0.0-windows-x64-build.json` | Версии инструментов, хэши входных и упакованных файлов |
+| `tgsBoom-3.0.1-windows-x64-build.json` | Версии инструментов, хэши входных и упакованных файлов |
 | `tgsBoom-ffmpeg-9.1-win64-lgpl-source.zip` и `.zip.sha256` | Исходники кодировщика и его библиотек, лицензии и скрипты пересборки; в установщик архив не входит |
 
 Скрипт проверяет архив исходников FFmpeg, а если файла нет, формирует его из входных файлов с закреплёнными хэшами. При распространении дайте получателям доступ к этому архиву рядом с установщиком, как указано в [условиях распространения](THIRD_PARTY_NOTICES.md#before-redistributing-a-binary). Для установки и работы программы он не нужен.
@@ -75,7 +75,7 @@ FFmpeg и библиотека Lottie уже входят в установщи�
 В установщике есть `licenses\Rust-NOTICES.zip` с перечнем зависимостей Cargo для Windows x64 и текстами лицензий. После сборки архив можно обновить и отдельно сохранить исходные `.crate` из заполненного кэша Cargo. Нужен Python 3.11+:
 
 ```powershell
-python -I .\packaging\rust-notices.py --sources .\dist\tgsBoom-3.0.0-rust-dependency-sources.zip
+python -I .\packaging\rust-notices.py --sources .\dist\tgsBoom-3.0.1-rust-dependency-sources.zip
 ```
 
 Сборка повторяет выбор зависимостей и структуру пакета, но разные SDK, компиляторы и временные метки могут изменить байты установщика. В архиве Rust лежат исходники зависимостей приложения, в архиве FFmpeg лежат исходники кодировщика и его библиотек. Для проверки релиза сохраните оба.
